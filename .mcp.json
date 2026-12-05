@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "frd-score": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/frd_mcp_server.py"
+      ],
+      "env": {
+        "FRD_PYTHON": "${user_config.frd_python}",
+        "FRD_OUTPUT_DIR": "${user_config.output_dir}"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "frd-score",
+  "displayName": "FRD: Fréchet Radiomic Distance",
+  "version": "1.1.0",
+  "description": "Compare and audit medical image datasets with the Fréchet Radiomic Distance (FRD): evaluate synthetic or translated images, detect out-of-domain images and dataset shift, screen for corrupted or adversarial inputs, score abnormality, and explain which radiomic features differ. Runs locally; images never leave your computer.",
+  "author": {
+    "name": "Richard Osuala",
+    "url": "https://github.com/RichardObi"
+  },
+  "homepage": "https://richardobi.github.io/frd/",
+  "repository": "https://github.com/RichardObi/frd-score-claude-plugin",
+  "documentationUrl": "https://github.com/RichardObi/frd-score-claude-plugin#readme",
+  "supportUrl": "https://github.com/RichardObi/frd-score-claude-plugin/issues",
+  "privacyPolicyUrl": "https://github.com/RichardObi/frd-score-claude-plugin#data-and-privacy",
+  "license": "Apache-2.0",
+  "keywords": [
+    "medical-imaging",
+    "radiomics",
+    "synthetic-data",
+    "generative-models",
+    "evaluation-metric",
+    "domain-shift",
+    "out-of-distribution",
+    "adversarial-robustness",
+    "frd"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "pypi.org",
+      "files.pythonhosted.org",
+      "github.com",
+      "conda.anaconda.org"
+    ]
+  },
+  "userConfig": {
+    "frd_python": {
+      "type": "file",
+      "title": "Python for FRD (optional)",
+      "description": "Python interpreter that has frd-score and pyradiomics installed. Leave empty to find it automatically (~/.frd-score/venv, a conda env named 'frd', or python3 on PATH).",
+      "default": ""
+    },
+    "output_dir": {
+      "type": "directory",
+      "title": "Output folder (optional)",
+      "description": "Where FRD plots and CSV files are written. Leave empty to use frd_outputs in the current project, or ~/frd-score-outputs.",
+      "default": ""
+    }
+  }
+}
