@@ -26,12 +26,17 @@ Claude knows the evidence and the right settings for each case (`skills/frd-scor
 | `frd_job_status`, `frd_cancel_job` | Follow or stop long jobs |
 | `frd_check_setup` | Find the FRD environment or get install commands |
 
-Works with folders of 2D PNG, JPG, TIFF or BMP images and 3D NIfTI (`.nii.gz`) volumes, optionally with masks. The tools run in Claude Code and in Cowork on your computer. In claude.ai chat, the skill runs the frd-score library in Claude's code sandbox instead.
+Works with folders of 2D PNG, JPG, TIFF or BMP images and 3D NIfTI (`.nii.gz`) volumes, optionally with masks.
+
+There are two editions with the same skill:
+
+- **Full plugin** (this `main` branch): the tools above come from a local MCP server that runs on your computer, with background jobs, progress and cancelling.
+- **Skill-only edition** (the [`directory`](https://github.com/RichardObi/frd-score-claude-plugin/tree/directory) branch, listed in Claude's plugin directory): no server; Claude runs the same seven tools as Python functions (same names, arguments and results, from `skills/frd-score/references/python-helpers.md`) in its shell on your computer or in its code sandbox.
 
 ## Install
 
-- **Claude (claude.ai, Desktop, Cowork):** find **FRD: Fréchet Radiomic Distance** under **Customize → Plugins** once the directory listing is live.
-- **Claude Code:** `/plugin marketplace add RichardObi/frd-score-claude-plugin`, then `/plugin install frd-score@frd-score`.
+- **Full plugin in Claude Code:** `/plugin marketplace add RichardObi/frd-score-claude-plugin`, then `/plugin install frd-score@frd-score`.
+- **Skill-only edition in Claude (claude.ai, Desktop) or Claude Code:** find **FRD: Fréchet Radiomic Distance** in the plugin directory once the listing is live.
 
 ## Setup
 
@@ -55,7 +60,7 @@ On Windows, `python3` can be a Microsoft Store alias that does nothing. Install 
 - **Nothing leaves your computer.** The server reads the folders you name and computes FRD locally. It makes no network requests, sends no data anywhere, and collects no telemetry.
 - **What it writes:** each run's plots and CSVs go to their own new folder under the output folder above, and `.npz` files go only to paths you give. It never writes into your data folders, and never overwrites or deletes files.
 - **Installing the FRD environment** downloads packages from PyPI and GitHub (or conda-forge). This only happens if you, or Claude with your permission, run the install commands.
-- **In claude.ai chat** (without the local server), images must be uploaded to the conversation for Claude to analyse them. For patient data, use Claude Code or Cowork on your own computer.
+- **Skill-only edition:** Claude runs frd-score where its shell runs. In Claude Code or with a shell on your computer, images stay on your computer; in a cloud code sandbox (claude.ai), images must be uploaded to the conversation first, and Claude says so before asking. For patient data, run it on your own computer.
 
 FRD compares image statistics. A low FRD does not show that synthetic images are anatomically correct, clinically safe, or free of memorised training data; combine it with downstream evaluation, memorisation checks and expert review.
 
@@ -70,6 +75,7 @@ FRD compares image statistics. A low FRD does not show that synthetic images are
   - feature CSVs are written next to the user's data
 
   It also implements nearest-reference classification (FRD paper, Eq. 6) and paired change analysis (Sec. 6).
+- **`skills/frd-score/`** teaches Claude when and how to use FRD: applications with their evidence, settings, interpretation and reporting. `references/python-helpers.md` holds the same tools as a single Python file that Claude writes and runs when the MCP server is not available, with the same fixes.
 
 ## Tests
 

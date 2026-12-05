@@ -26,12 +26,15 @@ Use similar set sizes for everything you compare (or `match_sample_count`). The 
 - **Domain shift and harmonisation:** source-vs-target before and after; a drop means the images moved toward the target domain in radiomic feature space.
 - **Check `images_used`.** frd-score skips images whose mask has one voxel or fewer and, in v1, images whose features came out NaN. Report the numbers actually used, and mention skipped files.
 
-## Reading the interpretation output (`interpret: true`)
+## Reading the interpretation output
+
+The MCP tools return it with `interpret: true`; the Python helper (`python-helpers.md`) always returns it, and `interpret: true` adds frd-score's plots.
 
 - `top_changed_features`: the features whose distributions differ most, ranked by `effect_size` = (comparison mean − reference mean) ÷ the feature's SD over both sets pooled. Its sign says which set is higher (`comparison_is`); |effect_size| around 0.2 is small, around 1 large, and near 2 means the sets barely overlap on that feature. Where the reference set varies, `shift_in_reference_sd` gives the same shift in reference-set SDs. (The ranking uses pooled SDs because shifts in reference SDs blow up for features that are nearly constant in the reference; frd-score's own `sorted_feature_differences.png` plot uses reference-SD units, so its order can differ.)
 - `features_for_half_of_total_change`: how many features account for half of the summed |effect_size|. Few means a specific difference; many means a broad one. (The FRD paper reports 37 of about 500 for one MRI→CT translation model, measured on its own scale.)
 - `share_of_change_by_feature_class`: where the difference lives (firstorder = intensity; glcm, glrlm, glszm, gldm, ngtdm = texture; diagnostics = image-level numeric descriptors that the published FRD includes).
-- Plots (returned as images and saved in the run folder): `radiomic_tsne.png` (overlapping clouds = similar sets; separate clusters = systematic difference) and `sorted_feature_differences.png` (log scale; a steep drop = a few dominant features).
+- `share_of_change_by_filter` (helper): the same split by image filter: `original` (unfiltered), `wavelet` (frequency bands), `log` (Laplacian of Gaussian, 3D only in frd-score 1.0.1), `diagnostics`.
+- Plots (saved in the run folder and listed under `plots`; the MCP tools also return them as images): `radiomic_tsne.png` (overlapping clouds = similar sets; separate clusters = systematic difference) and `sorted_feature_differences.png` (log scale; a steep drop = a few dominant features).
 
 Feature names follow PyRadiomics: `<class>_<feature>` for the unfiltered image, and `<filter>_<class>_<feature>` for filtered images, e.g. `firstorder_Mean`, `glcm_Idmn`, `wavelet-LL_glcm_Correlation`. Wavelet `LL` captures coarse structure; `H` components capture fine detail and edges along each direction.
 

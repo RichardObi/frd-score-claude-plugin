@@ -37,7 +37,7 @@ import time
 import uuid
 
 SERVER_NAME = "frd-score"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.1.1"
 TESTED_FRD_SCORE = "1.0.1"
 PYRADIOMICS_REF = "8ed5793"  # commit pinned by frd-score's own requirements
 SUPPORTED_PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -498,7 +498,7 @@ def job_report(job):
 _COMMON = {
     "frd_version": {
         "type": "string", "enum": ["v1", "v0"], "default": "v1",
-        "description": "v1 (default; the published FRD: ~464 radiomic features incl. wavelet, z-scored, log-transformed) or v0 (~94 features, min-max, raw distance). Only compare values computed with the same version.",
+        "description": "v1 (default; the published FRD: radiomic features of the original image and its wavelet bands, plus LoG for 3D; z-scored with the reference set, log-transformed) or v0 (about 100 features of the original image only, min-max, raw distance). Only compare values computed with the same version.",
     },
     "exclude_features": {
         "type": "array", "items": {"type": "string", "enum": ["textural", "wavelet", "firstorder", "shape"]},

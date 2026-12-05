@@ -1,6 +1,6 @@
 # What FRD is used for, and how to run each case
 
-Each entry says what the evidence is, which tool to call, and how to read the result. "Shown" means a published experiment; "suggested" means proposed but not yet validated, which you should say when you use it.
+Each entry says what the evidence is, which tool to call, and how to read the result. "Shown" means a published experiment; "suggested" means proposed but not yet validated, which you should say when you use it. Tool calls are written in short form (`reference` for `reference_path`, `comparison` for `comparison_path`, `test` for `test_path`, `source`/`output` for `source_path`/`output_path`); they work the same with the MCP tools and with the Python helper (`python-helpers.md`), which returns nFRD with every `frd_detect_ood` call.
 
 Main sources: the FRD paper, [Konz et al. 2026](https://doi.org/10.1016/j.media.2026.103943) (published version of arXiv 2412.01496; the arXiv v1 was titled "RaD"), and the work that builds on it.
 

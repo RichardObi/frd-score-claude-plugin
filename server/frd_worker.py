@@ -519,17 +519,24 @@ def _interpretation(features_ref, features_cmp, names, top_k=20):
         if sd_a[i] > 1e-12 * max(1.0, abs(mean_a[i])):
             entry["shift_in_reference_sd"] = round(float(delta[i] / sd_a[i]), 3)
         top.append(entry)
-    by_class = {}
+    by_class, by_filter = {}, {}
     for i in np.where(valid)[0]:
-        _, cls, _ = _feature_parts(names[i])
+        filt, cls, _ = _feature_parts(names[i])
         by_class[cls] = by_class.get(cls, 0.0) + float(absd[i])
-    share = {k: round(v / total, 3) for k, v in sorted(by_class.items(), key=lambda kv: -kv[1])} if total else {}
+        filt = filt.split("-")[0]
+        by_filter[filt] = by_filter.get(filt, 0.0) + float(absd[i])
+
+    def _share(d):
+        return {k: round(v / total, 3) for k, v in sorted(d.items(), key=lambda kv: -kv[1])} if total else {}
+
+    share = _share(by_class)
     return {
         "top_changed_features": top,
         "effect_size_definition": "(comparison mean - reference mean) / SD of both sets pooled; |effect_size| near 2 means the sets barely overlap on that feature",
         "n_features": int(valid.sum()),
         "features_for_half_of_total_change": n50,
         "share_of_change_by_feature_class": share,
+        "share_of_change_by_filter": _share(by_filter),
     }
 
 
@@ -913,7 +920,6 @@ def job_compare_pairs(req):
     frd_module = _frd()
     _quiet_radiomics(frd_module)
     _install_pool_tracking(frd_module)
-    version = req.get("frd_version", "v1")
     src_all = {(_stem(f)): f for f in list_images(req["source_path"])}
     out_all = {(_stem(f)): f for f in list_images(req["output_path"])}
     common = sorted(set(src_all) & set(out_all))

@@ -133,6 +133,8 @@ def main(data):
     it = interp.get("interpretation", {})
     top = it.get("top_changed_features", [])
     check(not err and len(top) == 20 and "effect_size" in top[0], f"interpretation: {len(top)} signed features, {it.get('features_for_half_of_total_change')} features for half the change {interp.get('error') or ''}")
+    by_filter = it.get("share_of_change_by_filter", {})
+    check(set(by_filter) <= {"original", "wavelet", "log", "diagnostics"} and abs(sum(by_filter.values()) - 1) < 0.01, f"share by filter: {by_filter}")
     check(all(abs(t["effect_size"]) <= 2.5 for t in top), f"effect sizes are bounded (max {max([abs(t['effect_size']) for t in top] or [0])})")
     check(sum(1 for x in content if x.get("type") == "image") == 2, "interpretation plots returned as images")
     check(all(p.startswith(interp["output_dir"]) for p in it.get("plots", [])), "plots written inside the run folder")
