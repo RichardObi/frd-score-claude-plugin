@@ -125,11 +125,10 @@ Its `--interpret` needs `scikit-learn<1.7`, and its `ood` subcommand has the fil
 
 <!-- frd_helpers.py -->
 ```python
-"""frd_helpers.py: the frd-score plugin's tools as Python functions (tested with frd-score 1.0.1).
+"""frd_helpers.py: Frechet Radiomic Distance tools as Python functions (tested with frd-score 1.0.1).
 
-Each function has the name and arguments of the matching MCP tool:
-frd_check_setup, frd_inspect_inputs, frd_compute, frd_detect_ood,
-frd_nearest_reference, frd_compare_pairs, frd_save_stats.
+Functions: frd_check_setup, frd_inspect_inputs, frd_compute, frd_detect_ood,
+frd_nearest_reference, frd_compare_pairs, frd_save_stats, frd_estimate_time.
 
 From Python:  from frd_helpers import *; frd_compute(reference_path=..., comparison_path=...)
 From a shell: python frd_helpers.py frd_compute '{"reference_path": "...", "comparison_path": "..."}'
@@ -403,11 +402,11 @@ def _finish(run_dir, res):
     return res
 
 
-_MCP_ONLY = {"return_plots", "wait_seconds", "timeout_seconds"}  # tool-call options with no meaning here
+_IGNORED = {"return_plots", "wait_seconds", "timeout_seconds"}  # accepted for compatibility; no effect here
 
 
 def _settings(kw):
-    return {k: v for k, v in kw.items() if v is not None and k not in _MCP_ONLY}
+    return {k: v for k, v in kw.items() if v is not None and k not in _IGNORED}
 
 
 # ----------------------------------------------------------------- tools
