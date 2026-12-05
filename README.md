@@ -35,7 +35,13 @@ There are two editions with the same skill:
 
 ## Install
 
-- **Full plugin in Claude Code:** `/plugin marketplace add RichardObi/frd-score-claude-plugin`, then `/plugin install frd-score@frd-score`.
+- **Full plugin in Claude Code:**
+
+  ```bash
+  /plugin install frd-score --marketplace RichardObi/frd-score-claude-plugin
+  ```
+
+  On Claude Code versions before 2.1.275, run `/plugin marketplace add RichardObi/frd-score-claude-plugin` and then `/plugin install frd-score@frd-score`.
 - **Skill-only edition in Claude (claude.ai, Desktop) or Claude Code:** find **FRD: Fréchet Radiomic Distance** in the plugin directory once the listing is live.
 
 ## Setup
