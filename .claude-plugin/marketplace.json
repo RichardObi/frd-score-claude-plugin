@@ -4,12 +4,12 @@
     "name": "Richard Osuala",
     "url": "https://github.com/RichardObi"
   },
-  "description": "Fréchet Radiomic Distance (FRD) for Claude: compare medical image datasets locally.",
+  "description": "Fréchet Radiomic Distance (FRD) for Claude: compare and audit medical image datasets.",
   "plugins": [
     {
       "name": "frd-score",
       "source": "./",
-      "description": "Compare and audit medical image datasets with the Fréchet Radiomic Distance (FRD): evaluate synthetic or translated images, detect out-of-domain images and dataset shift, screen for corrupted or adversarial inputs, score abnormality, and explain which radiomic features differ. Runs locally; images never leave your computer."
+      "description": "Compare and audit medical image datasets with the Fréchet Radiomic Distance (FRD): evaluate synthetic or translated images, detect out-of-domain images and dataset shift, screen for corrupted or adversarial inputs, score abnormality, and explain which radiomic features differ. Claude runs the open-source frd-score library in its shell or code sandbox; run on your own computer, images stay there."
     }
   ]
 }

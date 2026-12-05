@@ -26,7 +26,13 @@ python3 -m venv ~/.frd-score/venv
   matplotlib scikit-learn
 ```
 
-In a sandbox, run the same `pip install` line in its Python (add `--break-system-packages` if pip asks for it). conda alternative, no compiler needed: `conda create -y -n frd -c conda-forge python=3.12 frd-score matplotlib scikit-learn`. Windows paths, compiler errors and other problems: `setup.md`.
+In a sandbox, run the same `pip install` line in its Python (add `--break-system-packages` if pip asks for it). conda alternative, no compiler needed:
+
+```bash
+conda create -y -n frd -c conda-forge python=3.12 frd-score matplotlib scikit-learn
+```
+
+Windows commands, compiler errors and other problems: `setup.md`.
 
 ## 3. Write the helper file
 
@@ -39,7 +45,11 @@ code = md.rsplit("<!-- frd_helpers.py -->", 1)[1].split("```python\n", 1)[1].spl
 pathlib.Path("frd_helpers.py").write_text(code + "\n", encoding="utf-8")
 ```
 
-Then `python frd_helpers.py frd_check_setup` should print `"ready": true`.
+Then check it; the result should include `"ready": true`:
+
+```bash
+python frd_helpers.py frd_check_setup
+```
 
 ## 4. Call the tools
 
@@ -103,7 +113,13 @@ If the installed frd-score is not 1.0.1, the helper prints a warning: the publis
 
 ## Plain frd-score command line (without the helper)
 
-For a quick FRD value only: `python -m frd_score /data/real /data/synthetic` (v1, log(d_F²); add `-m real_masks synthetic_masks` for masks). Its `--interpret` needs `scikit-learn<1.7`, and its `ood` subcommand has the file-name issue above, so prefer the helper.
+For a quick FRD value only (v1, log(d_F²); add `-m real_masks synthetic_masks` for masks):
+
+```bash
+python -m frd_score /data/real /data/synthetic
+```
+
+Its `--interpret` needs `scikit-learn<1.7`, and its `ood` subcommand has the file-name issue above, so prefer the helper.
 
 ## The helper
 

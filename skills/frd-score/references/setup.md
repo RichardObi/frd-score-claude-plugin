@@ -16,7 +16,12 @@ python3 -m venv ~/.frd-score/venv
   matplotlib scikit-learn
 ```
 
-On Windows use `py -3 -m venv %USERPROFILE%\.frd-score\venv` and `%USERPROFILE%\.frd-score\venv\Scripts\python.exe` instead.
+On Windows (Command Prompt):
+
+```bat
+py -3 -m venv %USERPROFILE%\.frd-score\venv
+%USERPROFILE%\.frd-score\venv\Scripts\python.exe -m pip install "frd-score==1.0.1" "pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@8ed5793" matplotlib scikit-learn
+```
 
 **conda (no compiler needed):**
 
@@ -24,7 +29,11 @@ On Windows use `py -3 -m venv %USERPROFILE%\.frd-score\venv` and `%USERPROFILE%\
 conda create -y -n frd -c conda-forge python=3.12 frd-score matplotlib scikit-learn
 ```
 
-**Check:** `<env python> -c "import frd_score, radiomics; print('ok')"`.
+**Check** (with the environment's Python):
+
+```bash
+~/.frd-score/venv/bin/python -c "import frd_score, radiomics; print('ok')"
+```
 
 ## Why pyradiomics comes from GitHub
 
@@ -47,10 +56,10 @@ Each run writes its plots, CSVs and results to its own folder, named by date, ti
 
 ## Troubleshooting
 
-- **Compiler errors installing pyradiomics:** on macOS run `xcode-select --install`; on Windows install Visual Studio Build Tools ("Desktop development with C++"); or use conda.
-- **`matplotlib` or `scikit-learn` missing:** only needed for `interpret: true` and dataset-level OOD: `<env python> -m pip install matplotlib scikit-learn`.
+- **Compiler errors installing pyradiomics:** on macOS install the command line tools (`xcode-select --install` in Terminal); on Windows install Visual Studio Build Tools ("Desktop development with C++"); or use conda.
+- **`matplotlib` or `scikit-learn` missing:** only needed for `interpret: true` and dataset-level OOD; install them into the FRD environment with pip.
 - **A sandbox cannot reach GitHub:** use conda-forge if available; otherwise tell the user that FRD can't be installed there and suggest running it on their computer.
-- **frd-score already installed elsewhere:** use that environment's Python. For the MCP server, set the plugin's **Python for FRD** setting to it (in Claude Code: `/plugin` → frd-score → configure; or `export FRD_PYTHON=/path/to/python` before starting Claude Code).
+- **frd-score already installed elsewhere:** use that environment's Python. For the MCP server, set the plugin's **Python for FRD** setting to it (in Claude Code: `/plugin` → frd-score → configure; or set the `FRD_PYTHON` environment variable to that Python before starting Claude Code).
 - **The MCP server does not start (`python3` not found):** install Python 3 from python.org. On Windows, `python3` may be a Microsoft Store alias that does nothing: install Python from the Microsoft Store, or from python.org and turn off the `python3.exe` App Execution Alias (Settings → Apps → Advanced app settings), so the real interpreter is found. Until then, use the Python helper.
 - **`RuntimeError` about starting a new process before bootstrapping (macOS, Windows):** a script called the helper outside `if __name__ == "__main__":`; add that guard, or use the helper's shell form.
 - **A job seems slow:** feature extraction grows linearly with the number of images; 3D volumes and large 2D images take longest. MCP: `frd_job_status` shows the stage and images done, `frd_cancel_job` stops it. Helper: the `[frd] features k/n` lines on stderr show progress. Use `num_workers` on machines with many cores and `resize_size` for large 2D images (the same value for everything you compare).
