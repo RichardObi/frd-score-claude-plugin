@@ -1,9 +1,13 @@
 # Changelog
 
+## 1.1.2 (directory edition)
+
+- The skill-only edition no longer bundles the icon image: the directory's automated policy check refuses images it can't inspect, and the listing icon is managed in the directory itself. The full plugin on `main` keeps its icon.
+
 ## 1.1.1
 
 - **Works without the MCP server.** `skills/frd-score/references/python-helpers.md` holds the seven tools as one Python file (`frd_check_setup`, `frd_inspect_inputs`, `frd_compute`, `frd_detect_ood`, `frd_nearest_reference`, `frd_compare_pairs`, `frd_save_stats`, plus `frd_estimate_time`) with the same names, arguments, result fields and frd-score 1.0.1 fixes as the server. Claude writes and runs it, from Python or as a shell command with JSON arguments, wherever it has a shell or code sandbox. It replaces the old CLI fallback, and it refuses mask folders whose count differs from the image folder.
-- **Skill-only edition** on the `directory` branch (skills, manifest and icon only) for Claude's plugin directory, which does not accept local MCP servers from non-verified publishers. The skill is the same on both branches and uses the MCP tools when they are present.
+- **Skill-only edition** on the `directory` branch (skills and manifest only) for Claude's plugin directory, which does not accept local MCP servers from non-verified publishers. The skill is the same on both branches and uses the MCP tools when they are present.
 - **Interpretation:** new `share_of_change_by_filter` (original, wavelet, LoG, diagnostics).
 - **Accuracy:** the v1 feature description now matches what frd-score 1.0.1 computes. For 2D images, pyradiomics skips the configured LoG filter (frd-score turns each 2D image into a one-slice volume, below LoG's minimum size of 4 voxels per axis), so 2D v1 uses the original image and its four wavelet bands: 385 radiomic features plus 13 image diagnostics. 3D volumes also get four LoG scales and eight wavelet bands (1,001 plus 13). The FRD paper reports m = 464. v0 uses 102 features of the original 2D image (including shape).
 

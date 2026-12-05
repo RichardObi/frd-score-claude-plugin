@@ -60,7 +60,7 @@ conda create -y -n frd -c conda-forge python=3.12 frd-score matplotlib scikit-le
 
 ## Data and privacy
 
-- **The plugin itself sends nothing anywhere.** It contains instructions for Claude, a manifest and an icon; no server, no telemetry.
+- **The plugin itself sends nothing anywhere.** It contains only instructions for Claude (Markdown) and a manifest (JSON); no server, no scripts, no telemetry.
 - **Where your images are processed** depends on where Claude's shell runs. In Claude Code, or in Claude with a shell on your computer, frd-score reads your folders on your computer and nothing is uploaded. In a cloud code sandbox (for example claude.ai), images must be uploaded to the conversation first; Claude tells you this before asking. For patient data, run it on your own computer.
 - **What it writes:** each run's results, plots and CSVs go to their own new folder under `frd_outputs` in the working folder (or a folder you choose), and `.npz` files go only to paths you give. Nothing is written into your data folders, and nothing is overwritten or deleted.
 - **Installing frd-score** downloads packages from PyPI and GitHub (or conda-forge). This only happens if you, or Claude with your permission, run the install commands.
