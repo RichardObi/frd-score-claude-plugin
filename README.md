@@ -2,7 +2,7 @@
 
 Compare and audit medical image datasets with the [Fréchet Radiomic Distance (FRD)](https://richardobi.github.io/frd/), right from a conversation with Claude. FRD measures how similar two sets of medical images are using standardised, interpretable radiomic features instead of features learned on natural images. In its evaluation it had the strongest average correlation with downstream task performance of the metrics tested (FID, KID, CMMD, RadFID), agreed best with expert readers' ratings of realism, and stayed stable with small datasets ([Konz, Osuala et al., *Medical Image Analysis*, 2026](https://doi.org/10.1016/j.media.2026.103943)).
 
-This branch is the edition listed in Claude's plugin directory: a skill, with no server. The [full plugin](https://github.com/RichardObi/frd-score-claude-plugin) on the `main` branch adds a local MCP server with background jobs, progress and cancelling, for Claude Code.
+This is the edition listed in Claude's plugin directory: a skill that teaches Claude to run the open-source frd-score library.
 
 ## What you can do with it
 
@@ -17,7 +17,7 @@ Claude knows the evidence and the right settings for each case (`skills/frd-scor
 
 ## How it works
 
-The skill teaches Claude when and how to use FRD. To compute it, Claude installs the open-source [frd-score](https://github.com/RichardObi/frd-score) library (after asking you, on your computer) and runs seven tools as Python functions in its shell or code sandbox:
+The skill teaches Claude when and how to use FRD. To compute it, Claude installs the open-source [frd-score](https://github.com/RichardObi/frd-score) library (after asking you, on your computer) and runs these tools, which are Python functions, in its shell or code sandbox:
 
 | Tool | What it does |
 |---|---|
@@ -35,11 +35,7 @@ Works with folders of 2D PNG, JPG, TIFF or BMP images and 3D NIfTI (`.nii.gz`) v
 
 ## Install
 
-Find **FRD: Fréchet Radiomic Distance** in Claude's plugin directory. In Claude Code you can instead install the full plugin from the `main` branch, which adds the local MCP server:
-
-```bash
-/plugin install frd-score --marketplace RichardObi/frd-score-claude-plugin
-```
+Find **FRD: Fréchet Radiomic Distance** in Claude's plugin directory.
 
 ## Setup
 

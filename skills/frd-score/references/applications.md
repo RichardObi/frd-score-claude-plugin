@@ -1,6 +1,6 @@
 # What FRD is used for, and how to run each case
 
-Each entry says what the evidence is, which tool to call, and how to read the result. "Shown" means a published experiment; "suggested" means proposed but not yet validated, which you should say when you use it. Tool calls are written in short form (`reference` for `reference_path`, `comparison` for `comparison_path`, `test` for `test_path`, `source`/`output` for `source_path`/`output_path`); they work the same with the MCP tools and with the Python helper (`python-helpers.md`), which returns nFRD with every `frd_detect_ood` call.
+Each entry says what the evidence is, which tool to call, and how to read the result. "Shown" means a published experiment; "suggested" means proposed but not yet validated, which you should say when you use it. Tool calls are written in short form (`reference` for `reference_path`, `comparison` for `comparison_path`, `test` for `test_path`, `source`/`output` for `source_path`/`output_path`); they are functions of the Python helper (`python-helpers.md`), which returns nFRD with every `frd_detect_ood` call.
 
 Main sources: the FRD paper, [Konz et al. 2026](https://doi.org/10.1016/j.media.2026.103943) (published version of arXiv 2412.01496; the arXiv v1 was titled "RaD"), and the work that builds on it.
 
@@ -31,7 +31,7 @@ Main sources: the FRD paper, [Konz et al. 2026](https://doi.org/10.1016/j.media.
 - `frd_compute(reference = real target-domain images, comparison = generated or translated images)`, one call per model or checkpoint, same reference, same settings, same number of images (or `match_sample_count`).
 - Always add a real-vs-real baseline (two disjoint halves of the real set, or a held-out real set): it shows how low FRD can get for this data.
 - For the region that matters clinically (a tumour, an organ), add a masked run with `reference_masks_path` / `comparison_masks_path`. Region-restricted FRD is used in practice (e.g. the MAMA-SYNTH challenge, below) but the FRD paper's validation is whole-image, so report both.
-- Add `interpret: true` to see which features drive the gap (texture? intensity? fine scale?).
+- Read the `interpretation` field to see which features drive the gap (texture? intensity? fine scale?); add `interpret: true` for plots.
 - 3D models: pass folders of `.nii.gz` volumes; FRD runs in 3D.
 
 ## 2. Out-of-domain detection and dataset shift

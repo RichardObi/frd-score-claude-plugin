@@ -9,9 +9,11 @@ FRD compares two sets of medical images by extracting standardised radiomic feat
 
 Inputs: folders of 2D PNG, JPG, TIFF or BMP images (one format per folder) or 3D NIfTI `.nii.gz` volumes, optionally with masks. frd-score reads only the **top level** of each folder; DICOM must be converted first; colour images are converted to greyscale.
 
-## Tools: two ways to run them
+## Tools
 
-| Tool | Use it to |
+The skill's tools are Python functions in one helper file, `frd_helpers.py`, which Claude writes from `references/python-helpers.md` and runs in its shell or code sandbox, from Python or as a shell command with JSON arguments.
+
+| Function | Use it to |
 |---|---|
 | `frd_inspect_inputs` | Check folders first: counts, 2D/3D, sizes, colour, mask pairing |
 | `frd_compute` | FRD between a reference set and a comparison set, with the features that differ most |
@@ -21,10 +23,9 @@ Inputs: folders of 2D PNG, JPG, TIFF or BMP images (one format per folder) or 3D
 | `frd_save_stats` | Save one set's statistics to `.npz` (sharing without images; see caveat) |
 | `frd_check_setup` | Check the FRD Python environment |
 
-- **MCP tools present** (the full plugin, installed from GitHub, in Claude Code or Claude on the user's computer): call them directly. Images never leave the computer. Heavy tools wait `wait_seconds` (default 45) and then return a `job_id` with progress; follow it with `frd_job_status(job_id)` (stop it with `frd_cancel_job`), and tell the user what is running.
-- **No `frd_*` tools in your tool list** (skill-only install, claude.ai, a terminal): run the same tools as Python functions, with the same names, arguments and results, in a shell or code sandbox. Read `references/python-helpers.md` once: it says where to run (the user's computer is preferable for patient data; a cloud sandbox needs the images uploaded, so say so first), how to install (ask before installing on the user's computer), how to write the helper file, and how to handle long runs.
+Read `references/python-helpers.md` before the first run: it says where to run (the user's computer is preferable for patient data; a cloud sandbox needs the images uploaded, so say so first), how to install frd-score (ask before installing on the user's computer), how to write the helper file, and how to handle long runs.
 
-Feature extraction takes from seconds to many minutes: it grows linearly with the number of images, and 3D volumes and large images are slower. Run one large job at a time.
+Feature extraction takes from seconds to many minutes: it grows linearly with the number of images, and 3D volumes and large images are slower. Estimate first with `frd_estimate_time`, run long jobs in the background as `python-helpers.md` shows, tell the user what is running, and run one large job at a time.
 
 ## Workflow
 
@@ -33,7 +34,7 @@ Feature extraction takes from seconds to many minutes: it grows linearly with th
 3. **Inspect.** `frd_inspect_inputs` on every folder (with `mask_pairs`). Resolve warnings before computing: empty folders (images in subfolders), mixed formats, 2D/3D mix, varying sizes (consider `resize_size` for 2D), colour, mask counts that differ from image counts, very different set sizes. Use absolute paths.
 4. **Set up baselines with the same settings.** A single FRD value has no meaning on its own. Always add at least one reference point: real vs real (two disjoint halves, or a held-out real set), the previous model or checkpoint, or before vs after processing.
 5. **Run.** Defaults are the published FRD (v1). Keep settings identical across everything you compare and keep the default `seed` for reproducibility.
-6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at `images_used` (frd-score can skip images), and use the interpretation (`interpret: true` with the MCP tools; always returned by the helper) or `frd_compare_pairs` to say *what* differs in plain language.
+6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at `images_used` (frd-score can skip images), and use the `interpretation` field (`interpret: true` adds plots) or `frd_compare_pairs` to say *what* differs in plain language.
 7. **Report** the value, version and scale, the set sizes actually used, masks, non-default settings, the baseline, and the frd-score version, plus the citation (`references/interpreting-frd.md`) if it's for a paper. Say what FRD cannot show (memorisation, clinical validity).
 
 ## Settings that matter
@@ -47,7 +48,7 @@ Feature extraction takes from seconds to many minutes: it grows linearly with th
 
 ## Setup
 
-If FRD is not installed (MCP: a tool reports no FRD environment; helper: `frd_check_setup` shows `"ready": false`), show the user the install commands from `frd_check_setup` or `references/setup.md` and **ask before running them on their computer** (they download packages and create an environment).
+If FRD is not installed (`frd_check_setup` shows `"ready": false`, or `import frd_score` fails), show the user the install commands from `references/setup.md` and **ask before running them on their computer** (they download packages and create an environment).
 
 ## Things to tell the user
 

@@ -1,6 +1,6 @@
-# Running FRD with Python (no MCP tools needed)
+# Running FRD with Python
 
-Use this when the `frd_*` MCP tools are not in your tool list: the skill-only install from the plugin directory, claude.ai or Claude with a code sandbox, or a terminal. The helper below gives you the same seven tools as Python functions, with the same names, arguments and result fields, and it fixes the frd-score 1.0.1 issues listed at the end. Everything in `SKILL.md` and the other references applies unchanged.
+The helper at the end of this file gives you the skill's tools as Python functions, for Claude Code, Claude with a shell or code sandbox, or a terminal. It also fixes the frd-score 1.0.1 issues listed below.
 
 ## 1. Decide where the code runs
 
@@ -53,7 +53,7 @@ python frd_helpers.py frd_check_setup
 
 ## 4. Call the tools
 
-From a shell, with the same JSON arguments you would give the MCP tool. The result is printed as JSON and also saved as `result.json` in the run's own folder:
+From a shell, with the arguments as one JSON object. The result is printed as JSON and also saved as `result.json` in the run's own folder:
 
 ```bash
 python frd_helpers.py frd_inspect_inputs '{"paths": ["/data/real", "/data/synthetic"]}'
@@ -95,7 +95,7 @@ The run is finished when `frd_run.json` holds the result. Tell the user what is 
 
 Results have the fields described in `interpreting-frd.md`: `frd`, `scale`, `images_found`, `images_used`, `images_skipped`, `interpretation` (top changed features as effect sizes, share by feature class and by filter), OOD `threshold`, `nfrd`, `most_out_of_domain`, and so on. Each call writes into a new folder `frd_outputs/<date-time>_<tool>/` (or under `output_dir`), never next to the data and never over earlier results; `frd_save_stats` writes only the `.npz` path given and refuses to overwrite.
 
-One helper-only extra: `frd_estimate_time(image_path, n=8)`. The MCP-only arguments `wait_seconds`, `timeout_seconds` and `return_plots` are accepted and ignored; look at the plot files listed under `plots` instead.
+`frd_estimate_time(image_path, n=8)` estimates the run time. Plots are files: open those listed under `plots` to show them to the user.
 
 ## 7. What the helper fixes in frd-score 1.0.1
 
@@ -125,11 +125,10 @@ Its `--interpret` needs `scikit-learn<1.7`, and its `ood` subcommand has the fil
 
 <!-- frd_helpers.py -->
 ```python
-"""frd_helpers.py: the frd-score plugin's tools as Python functions (tested with frd-score 1.0.1).
+"""frd_helpers.py: Frechet Radiomic Distance tools as Python functions (tested with frd-score 1.0.1).
 
-Each function has the name and arguments of the matching MCP tool:
-frd_check_setup, frd_inspect_inputs, frd_compute, frd_detect_ood,
-frd_nearest_reference, frd_compare_pairs, frd_save_stats.
+Functions: frd_check_setup, frd_inspect_inputs, frd_compute, frd_detect_ood,
+frd_nearest_reference, frd_compare_pairs, frd_save_stats, frd_estimate_time.
 
 From Python:  from frd_helpers import *; frd_compute(reference_path=..., comparison_path=...)
 From a shell: python frd_helpers.py frd_compute '{"reference_path": "...", "comparison_path": "..."}'
@@ -403,11 +402,11 @@ def _finish(run_dir, res):
     return res
 
 
-_MCP_ONLY = {"return_plots", "wait_seconds", "timeout_seconds"}  # tool-call options with no meaning here
+_IGNORED = {"return_plots", "wait_seconds", "timeout_seconds"}  # accepted for compatibility; no effect here
 
 
 def _settings(kw):
-    return {k: v for k, v in kw.items() if v is not None and k not in _MCP_ONLY}
+    return {k: v for k, v in kw.items() if v is not None and k not in _IGNORED}
 
 
 # ----------------------------------------------------------------- tools
