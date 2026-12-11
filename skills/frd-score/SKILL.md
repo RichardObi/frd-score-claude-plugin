@@ -26,26 +26,27 @@ Feature extraction takes from seconds to many minutes: it grows linearly with th
 
 ## Workflow
 
-1. **Understand the question, then pick the application.** `references/applications.md` lists every use case with its evidence and exact tool calls: generator evaluation, out-of-domain detection and drift, corruption and adversarial screening, abnormality scoring, explaining differences, pretraining-data selection, challenges, segmentation QC, and use beyond radiology. Read the relevant section before running.
+1. **Understand the question, then pick the application.** `references/applications.md` lists every use case with its evidence and the procedure to run: generator evaluation, out-of-domain detection and drift, corruption and adversarial screening, abnormality scoring, explaining differences, pretraining-data selection, challenges, segmentation QC, and use beyond radiology. Read the relevant section before running.
 2. **Fix the roles.** The **reference** is what "good" or "in-domain" means (real images, training data, target domain, clean data); the comparison or test set is what is being judged. In v1 the reference defines the feature normalisation, so the order matters. Ask about masks when the question concerns a region (tumour, organ).
-3. **Inspect.** `frd_inspect_inputs` on every folder (with `mask_pairs`). Resolve warnings before computing: empty folders (images in subfolders), mixed formats, 2D/3D mix, varying sizes (consider `resize_size` for 2D), colour, mask counts that differ from image counts, very different set sizes. Use absolute paths.
+3. **Inspect.** `frd_inspect_inputs` on every folder (with `mask_pairs`). Resolve warnings before computing: empty folders (images in subfolders), mixed formats, 2D/3D mix, varying sizes (consider `resize_size` for 2D), colour, mask counts that differ from image counts, very different set sizes, and intensity ranges or voxel spacings that differ between the sets. Use absolute paths.
 4. **Set up baselines with the same settings.** A single FRD value has no meaning on its own. Always add at least one reference point: real vs real (two disjoint halves, or a held-out real set), the previous model or checkpoint, or before vs after processing.
 5. **Run.** Defaults are the published FRD (v1). Keep settings identical across everything you compare and keep the default `seed` for reproducibility.
-6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at `images_used` (frd-score can skip images), and use the per-feature effect sizes (`computing.md`; `interpret: true` adds frd-score's plots) or `frd_compare_pairs` to say *what* differs in plain language.
+6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at the images actually used (frd-score can skip images), and use the per-feature effect sizes (`interpret: true` adds frd-score's plots) or `frd_compare_pairs` to say *what* differs in plain language.
 7. **Report** the value, version and scale, the set sizes actually used, masks, non-default settings, the baseline, and the frd-score version, plus the citation (`references/interpreting-frd.md`) if it's for a paper. Say what FRD cannot show (memorisation, clinical validity).
 
 ## Settings that matter
 
 - **Version:** v1 for new work; v0 only to compare with earlier v0 results. Never mix them.
 - **Log convention:** frd-score reports log(d_F²) by default; `use_paper_log: true` gives log(d_F) as in the paper's Eq. 3 (exactly half). Say which one you report.
-- **Masks:** restrict features to a region. The paper's validation used whole images; report masked and whole-image values side by side. frd-score pairs masks with images by sorted file name and skips masks with one voxel or fewer (reported under `images_used` and `images_skipped`).
+- **Masks:** restrict features to a region. The paper's validation used whole images; report masked and whole-image values side by side. frd-score pairs masks with images by sorted file name and skips masks with one voxel or fewer (report the images found and used).
 - **`match_sample_count`:** when set sizes differ a lot. **`means_only`:** only for very small sets, and say it is not standard FRD.
+- **Image preparation:** FRD responds to export settings. A plain brightness change can move FRD more than a real texture difference, so both sets need the same bit depth, windowing or normalisation, and DICOM conversion (`references/interpreting-frd.md`, "Intensity scale").
 - **`resize_size`:** speeds up large 2D images and harmonises sizes; texture features depend on it, so use one value everywhere.
-- **`.npz` statistics:** each set is normalised by itself, so `.npz`-vs-`.npz` FRD misses shifts in feature means. Prefer folders whenever both sets are available.
+- **Saved statistics files:** each set is normalised by itself, so comparing two statistics files misses shifts in feature means. Prefer folders whenever both sets are available.
 
 ## Setup
 
-If the frd-score package is not available, tell the user what is needed (`references/computing.md`, Environment) and **ask before installing anything on their computer** (it creates an environment and fetches packages).
+If the frd-score package is not available, tell the user what is needed and where frd-score's own instructions are (`references/computing.md`, Environment), and **ask before installing anything on their computer**.
 
 ## Things to tell the user
 

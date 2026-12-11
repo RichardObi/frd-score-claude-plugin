@@ -2,9 +2,11 @@
 
 ## 1.2.0
 
-- The directory now refuses install steps, shell commands, package-manager names, variables and web addresses in a plugin's text. So the skill no longer ships the Python helper or command lines: `references/computing.md` describes in words how Claude carries out each procedure with the frd-score package, including the workarounds for frd-score 1.0.1. The setup instructions moved into it.
-- Citations in the skill are plain text with DOIs, without links.
-- README: setup is described in words, and the citation is plain text.
+- **No commands or code in the plugin.** The directory does not accept command lines, setup steps or web addresses in a plugin's text. The Python helper and the setup file are gone. `references/computing.md` now describes, in words, how Claude carries out each procedure with the frd-score package, including how to avoid the known issues in frd-score 1.0.1. For setting up frd-score, the skill points to frd-score's own documentation.
+- **Checked against the previous edition.** Scripts written only from `computing.md` gave the same results as the 1.1.3 helper on the test data for all procedures: FRD with and without masks, out-of-domain detection, nearest reference and paired changes.
+- **Intensity scale.** New guidance: both image sets must be exported the same way. In a test, halving the brightness of a set moved FRD more than a real texture difference did, and the image diagnostics show when this is happening.
+- **Checks.** Claude checks the inputs' intensity ranges and voxel spacing, saves the script it ran with the results, and runs a short list of checks before reporting.
+- **Citations** in the skill are plain text.
 
 ## 1.1.3
 
