@@ -11,7 +11,7 @@ Inputs: folders of 2D PNG, JPG, TIFF or BMP images (one format per folder) or 3D
 
 ## Procedures
 
-You compute FRD with the open-source frd-score Python package, by writing short Python scripts and running them in your shell or code sandbox. `references/computing.md` says how: where to run (the user's computer is preferable for patient data; a cloud sandbox needs the images uploaded, so say so first), what to install (ask before installing on the user's computer), which frd-score functions to call, how to work around the known issues in frd-score 1.0.1, and how to handle long runs. Read it before the first run.
+You compute FRD with the open-source frd-score Python package, which the user must already have installed (see "Requirement" below). You write short Python scripts and run them in your shell or code sandbox. `references/computing.md` says how: where to run (the user's computer is preferable for patient data; a cloud sandbox needs the images uploaded, so say so first), which frd-score functions to call, how to work around the known issues in frd-score 1.0.1, and how to handle long runs. Read it before the first run.
 
 | Procedure | Use it to |
 |---|---|
@@ -28,27 +28,33 @@ Feature extraction takes from seconds to many minutes: it grows linearly with th
 
 1. **Understand the question, then pick the application.** `references/applications.md` lists every use case with its evidence and the procedure to run: generator evaluation, out-of-domain detection and drift, corruption and adversarial screening, abnormality scoring, explaining differences, pretraining-data selection, challenges, segmentation QC, and use beyond radiology. Read the relevant section before running.
 2. **Fix the roles.** The **reference** is what "good" or "in-domain" means (real images, training data, target domain, clean data); the comparison or test set is what is being judged. In v1 the reference defines the feature normalisation, so the order matters. Ask about masks when the question concerns a region (tumour, organ).
-3. **Inspect.** `frd_inspect_inputs` on every folder (with `mask_pairs`). Resolve warnings before computing: empty folders (images in subfolders), mixed formats, 2D/3D mix, varying sizes (consider `resize_size` for 2D), colour, mask counts that differ from image counts, very different set sizes, and intensity ranges or voxel spacings that differ between the sets. Use absolute paths.
+3. **Inspect.** `frd_inspect_inputs` on every folder, and on each mask folder with its image folder. Resolve warnings before computing: empty folders (images in subfolders), mixed formats, 2D/3D mix, varying sizes (consider `resize_size` for 2D), colour, mask counts that differ from image counts, very different set sizes, and intensity ranges or voxel spacings that differ between the sets. Use absolute paths.
 4. **Set up baselines with the same settings.** A single FRD value has no meaning on its own. Always add at least one reference point: real vs real (two disjoint halves, or a held-out real set), the previous model or checkpoint, or before vs after processing.
-5. **Run.** Defaults are the published FRD (v1). Keep settings identical across everything you compare and keep the default `seed` for reproducibility.
-6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at the images actually used (frd-score can skip images), and use the per-feature effect sizes (`interpret: true` adds frd-score's plots) or `frd_compare_pairs` to say *what* differs in plain language.
+5. **Run.** Defaults are the published FRD (v1). Keep settings identical across everything you compare and keep seed 0 for reproducibility.
+6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at the images actually used (frd-score can skip images), and use the per-feature effect sizes (turning on `interpret` adds frd-score's plots) or `frd_compare_pairs` to say *what* differs in plain language.
 7. **Report** the value, version and scale, the set sizes actually used, masks, non-default settings, the baseline, and the frd-score version, plus the citation (`references/interpreting-frd.md`) if it's for a paper. Say what FRD cannot show (memorisation, clinical validity).
 
 ## Settings that matter
 
 - **Version:** v1 for new work; v0 only to compare with earlier v0 results. Never mix them.
-- **Log convention:** frd-score reports log(d_F²) by default; `use_paper_log: true` gives log(d_F) as in the paper's Eq. 3 (exactly half). Say which one you report.
+- **Log convention:** frd-score reports log(d_F²) by default; turning on `use_paper_log` gives log(d_F) as in the paper's Eq. 3 (exactly half). Say which one you report.
 - **Masks:** restrict features to a region. The paper's validation used whole images; report masked and whole-image values side by side. frd-score pairs masks with images by sorted file name and skips masks with one voxel or fewer (report the images found and used).
 - **`match_sample_count`:** when set sizes differ a lot. **`means_only`:** only for very small sets, and say it is not standard FRD.
 - **Image preparation:** FRD responds to export settings. A plain brightness change can move FRD more than a real texture difference, so both sets need the same bit depth, windowing or normalisation, and DICOM conversion (`references/interpreting-frd.md`, "Intensity scale").
 - **`resize_size`:** speeds up large 2D images and harmonises sizes; texture features depend on it, so use one value everywhere.
 - **Saved statistics files:** each set is normalised by itself, so comparing two statistics files misses shifts in feature means. Prefer folders whenever both sets are available.
 
-## Setup
+## Requirement
 
-If the frd-score package is not available, tell the user what is needed and where frd-score's own instructions are (`references/computing.md`, Environment), and **ask before installing anything on their computer**.
+This skill installs nothing. FRD needs the frd-score package and pyradiomics in the Python you run.
+
+- Check first that both import (`references/computing.md`, "Requirement").
+- If they don't, tell the user what is missing and that the plugin's listing links to frd-score's installation instructions. Then stop: do not compute or estimate FRD another way.
+- Without frd-score you can still help plan the comparison (roles, baselines, masks, image preparation) and interpret results the user already has.
+- Installing is the user's decision. Install only if the user explicitly asks you to.
 
 ## Things to tell the user
 
 - Where the images are processed: on their computer, or in the chat's cloud sandbox if they uploaded them.
+- FRD is a research tool for comparing image datasets. It is not a medical device, and its scores are not a diagnosis.
 - FRD measures similarity of radiomic feature distributions. A generator that copies its training data scores well; low FRD is not proof of anatomical correctness, clinical safety or privacy. Pair it with downstream evaluation, memorisation checks and expert review for anything consequential.

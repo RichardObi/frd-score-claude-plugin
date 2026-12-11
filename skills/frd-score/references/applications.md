@@ -1,6 +1,6 @@
 # What FRD is used for, and how to run each case
 
-Each entry says what the evidence is, which procedure to run, and how to read the result. "Shown" means a published experiment; "suggested" means proposed but not yet validated, which you should say when you use it. Procedure calls are written in short form (`reference` for `reference_path`, `comparison` for `comparison_path`, `test` for `test_path`, `source`/`output` for `source_path`/`output_path`); `computing.md` says how to carry out each procedure; `frd_detect_ood` always reports nFRD too.
+Each entry says what the evidence is, which procedure to run, and how to read the result. "Shown" means a published experiment; "suggested" means proposed but not yet validated, which you should say when you use it. Procedures are written as a name with its inputs in words, for example `frd_compute(reference = ..., comparison = ...)`. These are not functions of the frd-score package: `computing.md` says how to carry out each one. `frd_detect_ood` always reports nFRD too.
 
 Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 103943) (published version of arXiv 2412.01496; the arXiv v1 was titled "RaD"), and the work that builds on it.
 
@@ -30,8 +30,8 @@ Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 10394
 **How to run it**
 - `frd_compute(reference = real target-domain images, comparison = generated or translated images)`, one call per model or checkpoint, same reference, same settings, same number of images (or `match_sample_count`).
 - Always add a real-vs-real baseline (two disjoint halves of the real set, or a held-out real set): it shows how low FRD can get for this data.
-- For the region that matters clinically (a tumour, an organ), add a masked run with `reference_masks_path` / `comparison_masks_path`. Region-restricted FRD is used in practice (for example the MAMA-SYNTH challenge, below) but the FRD paper's validation is whole-image, so report both.
-- Read the `interpretation` field to see which features drive the gap (texture? intensity? fine scale?); add `interpret: true` for plots.
+- For the region that matters clinically (a tumour, an organ), add a masked run, with a mask folder for each image folder. Region-restricted FRD is used in practice (for example the MAMA-SYNTH challenge, below) but the FRD paper's validation is whole-image, so report both.
+- Read the per-feature effect sizes to see which features drive the gap (texture? intensity? fine scale?); turn on `interpret` for plots.
 - 3D models: pass folders of `.nii.gz` volumes; FRD runs in 3D.
 
 ## 2. Out-of-domain detection and dataset shift
@@ -43,8 +43,8 @@ Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 10394
 **Monitoring over time (suggested).** The authors propose using FRD to detect gradual drift of newly acquired data from a model's training set, signalling when fine-tuning may be needed (Sec. 7).
 
 **How to run it**
-- One image at a time: `frd_detect_ood(reference = training or in-domain data, test = new data)`. `id_dist_assumption: "counting"` is the paper's empirical 95th-percentile rule; with 50+ reference images also set `use_val_set: true`. Expect about 5% of genuinely in-domain images to be flagged by chance; report the fraction flagged against that.
-- Whole dataset: `frd_detect_ood(..., detection_type: "dataset")` for nFRD, and `frd_compute` against the same reference for a distance you can track.
+- One image at a time: `frd_detect_ood(reference = training or in-domain data, test = new data)`. The "counting" threshold rule is the paper's empirical 95th-percentile rule; with 50+ reference images also hold out reference images for the threshold (`use_val_set`). Expect about 5% of genuinely in-domain images to be flagged by chance; report the fraction flagged against that.
+- Whole dataset: the nFRD that `frd_detect_ood` reports, and `frd_compute` against the same reference for a distance you can track.
 - Drift: compute both for each new batch (week, month, scanner update) against a fixed reference, and plot them over time.
 
 ## 3. Robustness: corruptions and adversarial attacks
@@ -66,16 +66,16 @@ Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 10394
 **Shown (one dataset).** On single-breast DCE-MRI images (MAMA-MIA), the distance of a test image to a reference set of healthy breasts predicted abnormality with AUC 0.950; with reference sets of both healthy and cancer cases, assigning each image to the nearer set gave AUC 0.989 (Konz et al. 2026, Sec. 4.4, Eq. 6).
 
 **How to run it**
-- Healthy reference only: `frd_detect_ood(reference = healthy, test = cases)`; use `ood_score` (in the CSV) as the abnormality score.
-- Labelled references: `frd_nearest_reference(references = {"healthy": ..., "abnormal": ...}, test = cases)`. With known test labels, compute AUC from the CSV (for example distance_to_healthy minus distance_to_abnormal).
-- Present this as a transparent baseline from one breast MRI study, not a validated diagnostic tool.
+- Healthy reference only: `frd_detect_ood(reference = healthy, test = cases)`; use each image's score (in the CSV) as the abnormality score.
+- Labelled references: `frd_nearest_reference(references = {"healthy": ..., "abnormal": ...}, test = cases)`. With known test labels, compute AUC from the CSV (for example the distance to healthy minus the distance to abnormal).
+- Present this as a transparent baseline from one breast MRI study, not a validated diagnostic tool. Never present a score as a diagnosis of a patient.
 
 ## 5. Explaining what differs, and what a model changed
 
 **Shown.** Because radiomic features have standard definitions (IBSI-compliant), FRD can answer questions learned features cannot: which features changed most between two image distributions, whether a few features dominate (for an MRI→CT translation model, 37 of about 500 features accounted for half of the total change), and which images changed most or least (Konz et al. 2026, Sec. 6). The authors note the same analysis applies to any two image distributions, for example comparing translation models or characterising the domain shift between two datasets.
 
 **How to run it**
-- Two unpaired sets (two scanners, real vs synthetic): `frd_compute(..., interpret: true)`. Read `top_changed_features` (signed effect sizes), `features_for_half_of_total_change`, `share_of_change_by_feature_class`, and look at the t-SNE plot.
+- Two unpaired sets (two scanners, real vs synthetic): `frd_compute` with `interpret` turned on. Read the top changed features (signed effect sizes), the number of features that carry half of the total change, and the share by feature class, and look at the t-SNE plot.
 - Paired images (input → output of translation, harmonisation, denoising, super-resolution, reconstruction, augmentation, or an inpainting step): `frd_compare_pairs(source, output)`, which matches files by name. It returns the most and least changed images and the features that changed most. Look at the most-changed images yourself, or show them to the user: the FRD paper found that its most-changed images had distinct anatomical differences.
 
 ## 6. Choosing pretraining or source data
@@ -96,7 +96,7 @@ Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 10394
 
 **Suggested.** The FRD authors propose comparing radiomic features inside a gold-standard mask with those inside candidate annotations to quantify inter- and intra-observer variability and its effect on radiomic biomarkers (Konz et al. 2026, Sec. 7).
 
-**How to run it.** Use `frd_detect_ood` on whole images as a screening signal for unusual inputs, not as a substitute for mask-based quality checks. For annotation variability (experimental): `frd_compute(reference_path = images, comparison_path = the same images, reference_masks_path = gold-standard masks, comparison_masks_path = candidate masks)`.
+**How to run it.** Use `frd_detect_ood` on whole images as a screening signal for unusual inputs, not as a substitute for mask-based quality checks. For annotation variability (experimental): `frd_compute` on the same image folder twice, with the gold-standard masks for the reference and the candidate masks for the comparison.
 
 ## 9. Beyond radiology
 

@@ -11,16 +11,19 @@ Run frd-score where the images are.
 - **On the user's computer** (Claude Code, or Claude with a shell on the user's computer): images never leave it. Prefer this for patient data.
 - **In a cloud code sandbox:** the user must upload the images to the conversation first. Before asking for an upload, tell the user that this sends the images to the chat, and for identifiable patient data suggest running on their own computer instead.
 
-## Environment
+## Requirement
+
+frd-score must already be installed. This skill installs nothing.
 
 - **What is needed:** Python 3.10 or newer with the frd-score package (version 1.0.1 tested) and pyradiomics. matplotlib and scikit-learn are needed only for plots and for dataset-level OOD.
-- **Check first:** the `frd_score` package and the `radiomics` module both import. Note the versions of frd-score, pyradiomics, scikit-learn and Python for the report.
-- **If something is missing:**
-  - Tell the user what is missing.
-  - The Installation section of frd-score's own documentation, on its project page, has the instructions. They cover pyradiomics, which needs special handling on Python 3.10 or newer. frd-score's own error message also says what to do when pyradiomics is missing.
-  - Ask the user before installing anything on their computer, and use a dedicated environment there, not their system Python.
-  - In a disposable cloud sandbox you can follow those instructions directly.
-- **If it can't be set up** (no network, no compiler): say so, and suggest running on the user's computer. Do not estimate FRD any other way.
+- **Check first:** the `frd_score` package and the `radiomics` module both import in the Python you will run. Note the versions of frd-score, pyradiomics, scikit-learn and Python for the report.
+- **If frd-score or pyradiomics is missing:**
+  - Tell the user which one is missing.
+  - Tell them that the plugin's listing links to frd-score's installation instructions.
+  - Stop there. Do not compute or estimate FRD any other way.
+  - Installing is the user's decision. Install only if the user explicitly asks you to.
+- **If only matplotlib or scikit-learn is missing:** run without plots or without nFRD, and say what was left out.
+- **A cloud code sandbox** usually does not have frd-score. Say so before the user uploads images.
 
 ## What frd-score offers
 
@@ -40,7 +43,7 @@ How frd-score reads and prepares images:
 
 - It reads only the top level of each folder: files ending in bmp, jpg, jpeg, png, tif, tiff or nii.gz, in sorted name order.
 - It converts colour to greyscale, and treats each 2D image as a one-slice volume.
-- Its v1 settings normalise each image's intensities and resample it to a pixel spacing of 2, using the spacing stored in the file. Images without spacing information, such as PNG, count as spacing 1.
+- Its v1 settings normalise each image's intensities and resample it to a pixel spacing of 2, using the spacing stored in the file. Images without spacing information, such as PNG, count as spacing 1, so a 64-pixel-wide PNG is analysed at 32 pixels.
 - Masks are paired with images by sorted order, not by name.
 
 ## frd_inspect_inputs (before any computation)
@@ -207,4 +210,4 @@ This follows the FRD paper (Eq. 6).
 - **Masks:** a mask folder with more files than images only logs a warning, and masks are then paired by position.
 - **2D images:** the Laplacian-of-Gaussian filter in the v1 settings is skipped for 2D images, so 2D FRD uses the original image and its wavelet bands.
 
-Each has a workaround above, except the last, which needs none. If the installed frd-score is newer than 1.0.1, read its release notes first: a workaround may no longer be needed.
+Each has a workaround above, except the last, which needs none. If the installed frd-score is newer than 1.0.1, the issues may be fixed. The workarounds are safe to keep; if one fails on a newer version, say so, and always report the version that ran.

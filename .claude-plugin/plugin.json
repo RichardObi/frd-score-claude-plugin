@@ -2,7 +2,7 @@
   "name": "frd-score",
   "displayName": "FRD: Fréchet Radiomic Distance",
   "version": "1.2.0",
-  "description": "Compare and audit medical image datasets with the Fréchet Radiomic Distance (FRD): evaluate synthetic or translated images, detect out-of-domain images and dataset shift, screen for corrupted or adversarial inputs, score abnormality, and explain which radiomic features differ. Claude runs the open-source frd-score library in its shell or code sandbox; run on your own computer, images stay there.",
+  "description": "Compare and audit medical image datasets with the Fréchet Radiomic Distance (FRD): evaluate synthetic or translated images, detect out-of-domain images and dataset shift, screen for corrupted or adversarial inputs, score abnormality, and explain which radiomic features differ. A skill only: it needs the open-source frd-score Python package, which you install yourself. Claude then writes and runs scripts with it; on your own computer, images stay there.",
   "author": {
     "name": "Richard Osuala",
     "url": "https://github.com/RichardObi"
