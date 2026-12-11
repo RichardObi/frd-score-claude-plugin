@@ -9,46 +9,44 @@ FRD compares two sets of medical images by extracting standardised radiomic feat
 
 Inputs: folders of 2D PNG, JPG, TIFF or BMP images (one format per folder) or 3D NIfTI `.nii.gz` volumes, optionally with masks. frd-score reads only the **top level** of each folder; DICOM must be converted first; colour images are converted to greyscale.
 
-## Tools
+## Procedures
 
-The skill's tools are Python functions in one helper file, `frd_helpers.py`, which Claude writes from `references/python-helpers.md` and runs in its shell or code sandbox, from Python or as a shell command with JSON arguments.
+You compute FRD with the open-source frd-score Python package, by writing short Python scripts and running them in your shell or code sandbox. `references/computing.md` says how: where to run (the user's computer is preferable for patient data; a cloud sandbox needs the images uploaded, so say so first), what to install (ask before installing on the user's computer), which frd-score functions to call, how to work around the known issues in frd-score 1.0.1, and how to handle long runs. Read it before the first run.
 
-| Function | Use it to |
+| Procedure | Use it to |
 |---|---|
 | `frd_inspect_inputs` | Check folders first: counts, 2D/3D, sizes, colour, mask pairing |
 | `frd_compute` | FRD between a reference set and a comparison set, with the features that differ most |
 | `frd_detect_ood` | Score every image against a reference domain (per-image scores, threshold, CSV) and dataset-level nFRD |
 | `frd_nearest_reference` | Assign each image to the nearest of several labelled reference sets |
 | `frd_compare_pairs` | Explain changes between paired images (input → output of a model or processing step) |
-| `frd_save_stats` | Save one set's statistics to `.npz` (sharing without images; see caveat) |
-| `frd_check_setup` | Check the FRD Python environment |
+| `frd_save_stats` | Save one set's statistics to a file (sharing without images; see caveat) |
 
-Read `references/python-helpers.md` before the first run: it says where to run (the user's computer is preferable for patient data; a cloud sandbox needs the images uploaded, so say so first), how to install frd-score (ask before installing on the user's computer), how to write the helper file, and how to handle long runs.
-
-Feature extraction takes from seconds to many minutes: it grows linearly with the number of images, and 3D volumes and large images are slower. Estimate first with `frd_estimate_time`, run long jobs in the background as `python-helpers.md` shows, tell the user what is running, and run one large job at a time.
+Feature extraction takes from seconds to many minutes: it grows linearly with the number of images, and 3D volumes and large images are slower. Time a few images first, run long jobs in the background, tell the user what is running, and run one large job at a time.
 
 ## Workflow
 
-1. **Understand the question, then pick the application.** `references/applications.md` lists every use case with its evidence and exact tool calls: generator evaluation, out-of-domain detection and drift, corruption and adversarial screening, abnormality scoring, explaining differences, pretraining-data selection, challenges, segmentation QC, and use beyond radiology. Read the relevant section before running.
+1. **Understand the question, then pick the application.** `references/applications.md` lists every use case with its evidence and the procedure to run: generator evaluation, out-of-domain detection and drift, corruption and adversarial screening, abnormality scoring, explaining differences, pretraining-data selection, challenges, segmentation QC, and use beyond radiology. Read the relevant section before running.
 2. **Fix the roles.** The **reference** is what "good" or "in-domain" means (real images, training data, target domain, clean data); the comparison or test set is what is being judged. In v1 the reference defines the feature normalisation, so the order matters. Ask about masks when the question concerns a region (tumour, organ).
-3. **Inspect.** `frd_inspect_inputs` on every folder (with `mask_pairs`). Resolve warnings before computing: empty folders (images in subfolders), mixed formats, 2D/3D mix, varying sizes (consider `resize_size` for 2D), colour, mask counts that differ from image counts, very different set sizes. Use absolute paths.
+3. **Inspect.** `frd_inspect_inputs` on every folder (with `mask_pairs`). Resolve warnings before computing: empty folders (images in subfolders), mixed formats, 2D/3D mix, varying sizes (consider `resize_size` for 2D), colour, mask counts that differ from image counts, very different set sizes, and intensity ranges or voxel spacings that differ between the sets. Use absolute paths.
 4. **Set up baselines with the same settings.** A single FRD value has no meaning on its own. Always add at least one reference point: real vs real (two disjoint halves, or a held-out real set), the previous model or checkpoint, or before vs after processing.
 5. **Run.** Defaults are the published FRD (v1). Keep settings identical across everything you compare and keep the default `seed` for reproducibility.
-6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at `images_used` (frd-score can skip images), and use the `interpretation` field (`interpret: true` adds plots) or `frd_compare_pairs` to say *what* differs in plain language.
+6. **Interpret** with `references/interpreting-frd.md`: compare to the baselines, look at the images actually used (frd-score can skip images), and use the per-feature effect sizes (`interpret: true` adds frd-score's plots) or `frd_compare_pairs` to say *what* differs in plain language.
 7. **Report** the value, version and scale, the set sizes actually used, masks, non-default settings, the baseline, and the frd-score version, plus the citation (`references/interpreting-frd.md`) if it's for a paper. Say what FRD cannot show (memorisation, clinical validity).
 
 ## Settings that matter
 
 - **Version:** v1 for new work; v0 only to compare with earlier v0 results. Never mix them.
 - **Log convention:** frd-score reports log(d_F²) by default; `use_paper_log: true` gives log(d_F) as in the paper's Eq. 3 (exactly half). Say which one you report.
-- **Masks:** restrict features to a region. The paper's validation used whole images; report masked and whole-image values side by side. frd-score pairs masks with images by sorted file name and skips masks with one voxel or fewer (reported under `images_used` and `images_skipped`).
+- **Masks:** restrict features to a region. The paper's validation used whole images; report masked and whole-image values side by side. frd-score pairs masks with images by sorted file name and skips masks with one voxel or fewer (report the images found and used).
 - **`match_sample_count`:** when set sizes differ a lot. **`means_only`:** only for very small sets, and say it is not standard FRD.
+- **Image preparation:** FRD responds to export settings. A plain brightness change can move FRD more than a real texture difference, so both sets need the same bit depth, windowing or normalisation, and DICOM conversion (`references/interpreting-frd.md`, "Intensity scale").
 - **`resize_size`:** speeds up large 2D images and harmonises sizes; texture features depend on it, so use one value everywhere.
-- **`.npz` statistics:** each set is normalised by itself, so `.npz`-vs-`.npz` FRD misses shifts in feature means. Prefer folders whenever both sets are available.
+- **Saved statistics files:** each set is normalised by itself, so comparing two statistics files misses shifts in feature means. Prefer folders whenever both sets are available.
 
 ## Setup
 
-If FRD is not installed (`frd_check_setup` shows `"ready": false`, or `import frd_score` fails), show the user the install commands from `references/setup.md` and **ask before running them on their computer** (they download packages and create an environment).
+If the frd-score package is not available, tell the user what is needed and where frd-score's own instructions are (`references/computing.md`, Environment), and **ask before installing anything on their computer**.
 
 ## Things to tell the user
 

@@ -1,7 +1,7 @@
 {
   "name": "frd-score",
   "displayName": "FRD: Fréchet Radiomic Distance",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "description": "Compare and audit medical image datasets with the Fréchet Radiomic Distance (FRD): evaluate synthetic or translated images, detect out-of-domain images and dataset shift, screen for corrupted or adversarial inputs, score abnormality, and explain which radiomic features differ. Claude runs the open-source frd-score library in its shell or code sandbox; run on your own computer, images stay there.",
   "author": {
     "name": "Richard Osuala",
@@ -9,7 +9,7 @@
   },
   "homepage": "https://richardobi.github.io/frd/",
   "repository": "https://github.com/RichardObi/frd-score-claude-plugin",
-  "documentationUrl": "https://github.com/RichardObi/frd-score-claude-plugin/tree/directory#readme",
+  "documentationUrl": "https://github.com/RichardObi/frd-score-claude-plugin/tree/directory",
   "supportUrl": "https://github.com/RichardObi/frd-score-claude-plugin/issues",
   "privacyPolicyUrl": "https://github.com/RichardObi/frd-score-claude-plugin/tree/directory#data-and-privacy",
   "license": "Apache-2.0",
