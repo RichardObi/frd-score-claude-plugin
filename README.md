@@ -2,7 +2,7 @@
 
 Compare and audit medical image datasets with the [Fréchet Radiomic Distance (FRD)](https://richardobi.github.io/frd/), right from a conversation with Claude. FRD measures how similar two sets of medical images are using standardised, interpretable radiomic features instead of features learned on natural images. In its evaluation it had the strongest average correlation with downstream task performance of the metrics tested (FID, KID, CMMD, RadFID), agreed best with expert readers' ratings of realism, and stayed stable with small datasets ([Konz, Osuala et al., *Medical Image Analysis*, 2026](https://doi.org/10.1016/j.media.2026.103943)).
 
-This is the edition listed in Claude's plugin directory: a skill that teaches Claude to run the open-source frd-score library.
+This plugin is a skill: instructions that teach Claude when and how to use FRD. It contains no code and installs nothing. It needs the open-source frd-score Python package, which you install yourself (see "Before you start").
 
 ## What you can do with it
 
@@ -17,7 +17,7 @@ Claude knows the evidence and the right settings for each case (`skills/frd-scor
 
 ## How it works
 
-The skill teaches Claude when and how to use FRD. To compute it, Claude uses the open-source frd-score Python package: it writes short Python scripts, runs them in its shell or code sandbox, and saves each script with its results so you can repeat or audit the run. The skill describes these procedures:
+The skill teaches Claude when and how to use FRD, and how to compute it with the frd-score package you have installed. The skill describes these procedures:
 
 | Procedure | What it does |
 |---|---|
@@ -40,22 +40,33 @@ It also tells Claude to check that both image sets were exported the same way (b
 
 Works with folders of 2D PNG, JPG, TIFF or BMP images and 3D NIfTI volumes, optionally with masks.
 
+## Before you start
+
+Install frd-score and pyradiomics yourself, in Python 3.10 or newer. The [frd-score documentation](https://github.com/RichardObi/frd-score#installation) explains how.
+
+The skill does not install them. If they are missing, Claude tells you so and stops; it does not compute FRD another way. If you would like Claude to install them for you, ask it to.
+
+## What Claude runs
+
+When you ask for an FRD analysis, Claude:
+
+- **Writes and runs short Python scripts** that call frd-score, in its shell or code sandbox, under the permissions you have given it.
+- **Reads** the image and mask folders you name.
+- **Writes** each run's results, plots, CSV files and the script it ran into a new folder under frd_outputs in the working folder, or a folder you choose.
+- **Does not** send your images anywhere, change or delete your data, or fetch instructions from the internet.
+
 ## Where to get it
 
 Find **FRD: Fréchet Radiomic Distance** in Claude's plugin directory.
 
-## What FRD needs
-
-Python 3.10 or newer with the frd-score package and pyradiomics. The [frd-score documentation](https://github.com/RichardObi/frd-score#installation) explains how to set them up. Claude checks what is installed and asks you before installing anything on your computer.
-
 ## Data and privacy
 
 - **The plugin itself sends nothing anywhere.** It contains only instructions for Claude (Markdown) and a manifest (JSON); no server, no scripts, no telemetry.
-- **Where your images are processed** depends on where Claude's shell runs. In Claude Code, or in Claude with a shell on your computer, frd-score reads your folders on your computer and nothing is uploaded. In a cloud code sandbox (for example claude.ai), images must be uploaded to the conversation first; Claude tells you this before asking. For patient data, run it on your own computer.
-- **What it writes:** each run's results, plots and CSVs go to their own new folder under frd_outputs in the working folder (or a folder you choose), and saved statistics go only to file names you give. Nothing is written into your data folders, and nothing is overwritten or deleted.
-- **Installing frd-score** fetches packages from the internet. This only happens if you install it yourself, or Claude does with your permission.
+- **Where your images are processed** depends on where Claude's shell runs. In Claude Code, or in Claude with a shell on your computer, frd-score reads your folders on your computer and nothing is uploaded. In a cloud code sandbox (for example in the Claude web app), images must be uploaded to the conversation first; Claude tells you this before asking. For patient data, run it on your own computer.
+- **What it writes:** each run's results go to their own new folder (see "What Claude runs"), and saved statistics go only to file names you give. Nothing is written into your data folders, and nothing is overwritten or deleted.
+- **Installing frd-score** fetches packages from the internet. The skill never does this. It happens only if you install frd-score yourself or ask Claude to.
 
-FRD compares image statistics. A low FRD does not show that synthetic images are anatomically correct, clinically safe, or free of memorised training data; combine it with downstream evaluation, memorisation checks and expert review.
+FRD is a research tool for comparing image datasets. It is not a medical device, and its scores are not a diagnosis. A low FRD does not show that synthetic images are anatomically correct, clinically safe, or free of memorised training data; combine it with downstream evaluation, memorisation checks and expert review.
 
 ## Citation
 

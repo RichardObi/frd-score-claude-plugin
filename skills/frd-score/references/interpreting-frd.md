@@ -26,6 +26,7 @@ FRD responds to how the images were exported, not only to what they show. The pu
 
 - **What a test showed.** With frd-score 1.0.1, halving the brightness of 40 test images (nothing else changed) gave an FRD against the originals of about 6.8. A synthetic set that differed in texture gave about 5.4 against the same originals. So an export difference can outweigh a real one. This was one small test on 2D images; treat the numbers as an illustration.
 - **How to recognise it.** The top changed features are the diagnostics for the image's mean, minimum and maximum, each near 2 standard deviations, and the diagnostics class carries a large share of the change (about 30% in the test, against about 2% for the texture difference).
+- **Image size counts too.** The diagnostics also include the number of voxels in the image or mask. If those top the list, the sets differ in image or mask size; use one `resize_size` for both.
 - **What to do.** Prepare both sets the same way before comparing: the same bit depth, the same windowing or normalisation, the same conversion from DICOM. If the sets come from different pipelines, say so, and say that part of the FRD may reflect the export.
 - **When it is the point.** For out-of-domain and drift checks, an intensity-scale change is a real shift that a downstream model may also react to. Report it as such.
 
@@ -38,7 +39,7 @@ FRD responds to how the images were exported, not only to what they show. The pu
 
 ## Reading the interpretation
 
-Compute it with every `frd_compute` and `frd_compare_pairs` (`computing.md`); `interpret: true` adds frd-score's plots.
+Compute it with every `frd_compute` and `frd_compare_pairs` (`computing.md`); turning on `interpret` adds frd-score's plots.
 
 - **Top changed features:** the features whose distributions differ most, ranked by effect size = (comparison mean − reference mean) ÷ the feature's SD over both sets pooled.
   - The sign says which set is higher.
@@ -60,7 +61,7 @@ Translate into plain language, for example "the synthetic images have about 2 SD
 
 ## Out-of-domain results (`frd_detect_ood`)
 
-- **Image mode:** the score is each test image's L2 distance to the reference mean in normalised radiomic space. The threshold is the reference scores' 95th percentile: mean + 1.645 SD (`gaussian`, the default), the empirical 95th percentile (`counting`, the paper's Eq. 5), or a t-based variant. About 5% of genuinely in-domain images exceed it by chance, so compare the fraction flagged with 0.05, look at the most out-of-domain images, and open the CSV for every score. With small reference sets (under about 50 images) the threshold is slightly strict; with 50+ prefer `use_val_set: true`.
+- **Image mode:** the score is each test image's L2 distance to the reference mean in normalised radiomic space. The threshold is the reference scores' 95th percentile: mean + 1.645 SD (`gaussian`, the default), the empirical 95th percentile (`counting`, the paper's Eq. 5), or a t-based variant. About 5% of genuinely in-domain images exceed it by chance, so compare the fraction flagged with 0.05, look at the most out-of-domain images, and open the CSV for every score. With small reference sets (under about 50 images) the threshold is slightly strict; with 50+ prefer `use_val_set`.
 - **Dataset mode:** nFRD = 2·|AUC − 0.5| for separating reference from test images by their scores. 0 = indistinguishable, 1 = fully separable.
 
 ## Nearest-reference results (`frd_nearest_reference`)
