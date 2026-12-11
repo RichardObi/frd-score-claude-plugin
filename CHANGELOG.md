@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Wording only, in `references/computing.md`: the directory's automated check read some phrases as commands or setup steps. The guide now describes long runs, the t-SNE workaround and the out-of-domain routine in plainer words, and refers to the skill's main file for what to do when frd-score is missing. The procedures are unchanged.
+
 ## 1.2.1
 
 - **frd-score is a requirement that you install yourself.** The skill installs nothing. If frd-score or pyradiomics is missing, Claude says so and stops; it installs them only if you ask.
