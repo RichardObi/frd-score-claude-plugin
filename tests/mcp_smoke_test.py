@@ -119,6 +119,11 @@ def main(data):
     check(ins[3].get("colour") and any("greyscale" in w for w in insp["warnings"]), "inspect warns about colour images")
     check(ins[4]["n_images"] == 15, "non-ASCII folder name works")
     check(insp["masks"][0].get("error"), "inspect reports mask count mismatch")
+    stats = ins[0].get("intensity") or {}
+    check(stats.get("files_sampled") and stats["min"] < stats["mean"] < stats["max"], f"inspect reports raw intensity stats: {stats}")
+    check(any("Raw intensities differ" in w for w in insp["warnings"]), "inspect warns when raw intensities differ between folders")
+    err, insp2, _ = c.call("frd_inspect_inputs", {"paths": [os.path.join(data, "real"), os.path.join(data, "synthetic_good")]})
+    check(not err and not any("Raw intensities differ" in w for w in insp2["warnings"]), "no intensity warning for similar folders")
 
     # --- compute ------------------------------------------------------------
     err, good, _ = c.run("frd_compute", {"reference_path": f"{data}/real", "comparison_path": f"{data}/synthetic_good"})

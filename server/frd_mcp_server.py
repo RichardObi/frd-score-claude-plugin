@@ -37,7 +37,7 @@ import time
 import uuid
 
 SERVER_NAME = "frd-score"
-SERVER_VERSION = "1.1.1"
+SERVER_VERSION = "1.2.0"
 TESTED_FRD_SCORE = "1.0.1"
 PYRADIOMICS_REF = "8ed5793"  # commit pinned by frd-score's own requirements
 SUPPORTED_PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -548,7 +548,7 @@ TOOLS = [
     {
         "name": "frd_inspect_inputs",
         "title": "Inspect image folders",
-        "description": "Fast pre-flight check of image folders (or .npz files) before any FRD job: number of images frd-score will read (top level only), formats, 2D vs 3D, image sizes, colour images (converted to greyscale), unreadable files, and whether mask folders pair up with their image folders." + _PATH_NOTE,
+        "description": "Fast pre-flight check of image folders (or .npz files) before any FRD job: number of images frd-score will read (top level only), formats, 2D vs 3D, image sizes, colour images (converted to greyscale), raw intensity range and mean on a sample (to spot sets exported with different bit depth, windowing or normalisation), unreadable files, and whether mask folders pair up with their image folders." + _PATH_NOTE,
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -793,6 +793,21 @@ def _input_warnings(inputs, args, masks=()):
             dims.add(d)
     if len(dims) > 1:
         warns.append("The inputs mix 2D and 3D images; FRD can only compare sets of the same dimensionality.")
+    stats = [(i["path"], i["intensity"]) for i in folders if i.get("intensity")]
+    if len(stats) >= 2:
+        (name_a, a) = stats[0]
+        for name_b, b in stats[1:]:
+            range_a, range_b = a["max"] - a["min"], b["max"] - b["min"]
+            widest = max(range_a, range_b)
+            if widest <= 0:
+                continue
+            if min(range_a, range_b) * 1.5 < widest or abs(a["mean"] - b["mean"]) > 0.25 * widest:
+                warns.append(
+                    f"Raw intensities differ between {name_a} (range {a['min']:g} to {a['max']:g}, mean {a['mean']:g}) and "
+                    f"{name_b} (range {b['min']:g} to {b['max']:g}, mean {b['mean']:g}), on a sample of files. FRD responds to "
+                    "bit depth, windowing and normalisation, so if this comes from how the images were exported, prepare both sets "
+                    "the same way first; a plain brightness change can move FRD more than a real texture difference."
+                )
     counts = [i.get("n_images") for i in folders if i.get("n_images")]
     if len(counts) == 2 and max(counts) >= 2 * min(counts) and not args.get("match_sample_count"):
         warns.append(f"The sets differ a lot in size ({counts[0]} vs {counts[1]}); consider match_sample_count=true.")
@@ -824,7 +839,7 @@ def _check_inputs(paths, args, mask_pairs=None, require_images=True):
 
 
 def _short(info):
-    return {k: v for k, v in info.items() if k in ("path", "kind", "n_images", "dims", "extensions", "sizes_seen", "colour")}
+    return {k: v for k, v in info.items() if k in ("path", "kind", "n_images", "dims", "extensions", "sizes_seen", "colour", "intensity")}
 
 
 def _plot_images(paths):

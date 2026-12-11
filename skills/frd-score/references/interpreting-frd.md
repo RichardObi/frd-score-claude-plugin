@@ -15,9 +15,19 @@ Two FRD values can be compared only if all of these match:
 2. The reference set, and its role (in v1 the reference is the first input and defines the normalisation)
 3. Masks or no masks
 4. Feature settings: `exclude_features`, `image_types`, `features`, `resize_size`
-5. Folder mode vs `.npz` mode. In `.npz` mode each set is normalised with its own statistics, so the value mainly reflects covariance differences and largely misses shifts in feature means (such as overall brightness). It is less sensitive and not comparable with folder-mode values.
+5. Image preparation: bit depth, intensity windowing or normalisation, voxel spacing, and file format (see "Intensity scale" below)
+6. Folder mode vs `.npz` mode. In `.npz` mode each set is normalised with its own statistics, so the value mainly reflects covariance differences and largely misses shifts in feature means (such as overall brightness). It is less sensitive and not comparable with folder-mode values.
 
 Use similar set sizes for everything you compare (or `match_sample_count`). The FRD paper found FRD stable down to about 10 images per set, where FID-type metrics were not; still, more images give tighter estimates.
+
+## Intensity scale
+
+FRD responds to how the images were exported, not only to what they show. The published FRD includes image diagnostics (each image's raw mean, minimum and maximum), and rescaling also changes how intensities are binned.
+
+- **What a test showed.** With frd-score 1.0.1, halving the brightness of 40 test images (nothing else changed) gave an FRD against the originals of about 6.8. A synthetic set that differed in texture gave about 5.4 against the same originals. So an export difference can outweigh a real one. This was one small test on 2D images; treat the numbers as an illustration.
+- **How to recognise it.** `frd_inspect_inputs` reports each folder's raw intensity range and mean, and warns when they differ. In the interpretation, the top changed features are `diagnostics_Image-original_Mean`, `Minimum` and `Maximum`, each near 2 SD, and `diagnostics` carries a large share of the change (about 30% in the test, against about 2% for the texture difference).
+- **What to do.** Prepare both sets the same way before comparing: the same bit depth, the same windowing or normalisation, the same conversion from DICOM. If the sets come from different pipelines, say so, and say that part of the FRD may reflect the export.
+- **When it is the point.** For out-of-domain and drift checks, an intensity-scale change is a real shift that a downstream model may also react to. Report it as such.
 
 ## Turning a score into an answer
 

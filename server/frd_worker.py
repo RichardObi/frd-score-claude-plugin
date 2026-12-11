@@ -292,6 +292,33 @@ def _read_header(f):
     return entry
 
 
+def _intensity_stats(files, sample=6):
+    """Raw intensity range and mean on a few files, read the way frd-score reads them."""
+    try:
+        import numpy as np
+        import SimpleITK as sitk
+    except Exception:
+        return None
+    step = max(1, len(files) // sample)
+    lows, highs, means = [], [], []
+    for f in files[::step][:sample]:
+        try:
+            arr = sitk.GetArrayViewFromImage(sitk.ReadImage(str(f), outputPixelType=sitk.sitkFloat32))
+            lows.append(float(np.min(arr)))
+            highs.append(float(np.max(arr)))
+            means.append(float(np.mean(arr)))
+        except Exception:
+            continue
+    if not means:
+        return None
+    return {
+        "min": round(min(lows), 3),
+        "max": round(max(highs), 3),
+        "mean": round(sum(means) / len(means), 3),
+        "files_sampled": len(means),
+    }
+
+
 def describe_input(path, sample=24):
     """Describe an input path the way frd-score will read it."""
     info = {"path": str(path)}
@@ -347,6 +374,9 @@ def describe_input(path, sample=24):
         info["colour"] = True
     if any(h.get("frames") for h in headers):
         info["multi_frame"] = True
+    stats = _intensity_stats(files)
+    if stats:
+        info["intensity"] = stats
     return info
 
 

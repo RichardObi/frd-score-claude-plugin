@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- **Intensity scale.** `frd_inspect_inputs` (MCP tool and Python helper) now reports each folder's raw intensity range and mean on a sample of files, and warns when the folders differ. New guidance in the skill: both image sets must be exported the same way (bit depth, windowing, normalisation). In a test with frd-score 1.0.1, halving the brightness of a set moved FRD more than a real texture difference did; the `diagnostics` features show when this is happening.
+- **Directory edition 1.2.0** (branch `directory-v1.2`, for the `directory` branch): Claude's plugin directory does not accept command lines, code or web addresses in a plugin's text, so that edition describes each procedure in words (`references/computing.md`) instead of shipping the Python helper. This full plugin is unchanged in that respect.
+
 ## 1.1.1
 
 - **Works without the MCP server.** `skills/frd-score/references/python-helpers.md` holds the seven tools as one Python file (`frd_check_setup`, `frd_inspect_inputs`, `frd_compute`, `frd_detect_ood`, `frd_nearest_reference`, `frd_compare_pairs`, `frd_save_stats`, plus `frd_estimate_time`) with the same names, arguments, result fields and frd-score 1.0.1 fixes as the server. Claude writes and runs it, from Python or as a shell command with JSON arguments, wherever it has a shell or code sandbox. It replaces the old CLI fallback, and it refuses mask folders whose count differs from the image folder.

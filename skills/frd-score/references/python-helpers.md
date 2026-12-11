@@ -207,6 +207,14 @@ def _inspect_folder(folder, masks=None, sample=24):
     formats = sorted({f.name.split(".", 1)[1].lower() for f in files})
     info.update(formats=formats, dims=sorted(dims), sizes_seen=sorted(sizes)[:6],
                 sizes_vary=len(sizes) > 1, colour=colour)
+    lows, highs, means = [], [], []
+    for f in files[:: max(1, len(files) // 6)][:6]:  # raw intensities, read as frd-score reads them
+        arr = sitk.GetArrayViewFromImage(sitk.ReadImage(str(f), outputPixelType=sitk.sitkFloat32))
+        lows.append(float(np.min(arr)))
+        highs.append(float(np.max(arr)))
+        means.append(float(np.mean(arr)))
+    info["intensity"] = {"min": round(min(lows), 3), "max": round(max(highs), 3),
+                         "mean": round(sum(means) / len(means), 3), "files_sampled": len(means)}
     warnings = []
     if len(formats) > 1:
         warnings.append("mixed formats")
@@ -424,7 +432,21 @@ def frd_inspect_inputs(paths, mask_pairs=None):
                             "features_nan": int((~np.isfinite(mu)).sum())})
         else:
             out.append(_inspect_folder(p, masks.get(os.path.abspath(p))))
-    return {"inputs": out}
+    res = {"inputs": out}
+    stats = [(i["folder"], i["intensity"]) for i in out if i.get("intensity")]
+    warnings = []
+    for name_b, b in stats[1:]:
+        name_a, a = stats[0]
+        range_a, range_b = a["max"] - a["min"], b["max"] - b["min"]
+        widest = max(range_a, range_b)
+        if widest > 0 and (min(range_a, range_b) * 1.5 < widest or abs(a["mean"] - b["mean"]) > 0.25 * widest):
+            warnings.append(
+                f"Raw intensities differ between {name_a} and {name_b} (see 'intensity'). FRD responds to bit depth, "
+                "windowing and normalisation: if this comes from how the images were exported, prepare both sets the "
+                "same way first.")
+    if warnings:
+        res["warnings"] = warnings
+    return res
 
 
 def frd_compute(reference_path, comparison_path, reference_masks_path=None, comparison_masks_path=None,
