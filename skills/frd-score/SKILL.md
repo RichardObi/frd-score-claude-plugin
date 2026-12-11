@@ -22,7 +22,7 @@ You compute FRD with the open-source frd-score Python package, which the user mu
 | `frd_compare_pairs` | Explain changes between paired images (input → output of a model or processing step) |
 | `frd_save_stats` | Save one set's statistics to a file (sharing without images; see caveat) |
 
-Feature extraction takes from seconds to many minutes: it grows linearly with the number of images, and 3D volumes and large images are slower. Time a few images first, run long jobs in the background, tell the user what is running, and run one large job at a time.
+Feature extraction takes from seconds to many minutes: it grows linearly with the number of images, and 3D volumes and large images are slower. Time a few images first, tell the user what is running and roughly how long it will take, and run one large job at a time.
 
 ## Workflow
 
@@ -48,7 +48,7 @@ Feature extraction takes from seconds to many minutes: it grows linearly with th
 
 This skill installs nothing. FRD needs the frd-score package and pyradiomics in the Python you run.
 
-- Check first that both import (`references/computing.md`, "Requirement").
+- Check first that both can be loaded (`references/computing.md`, "Requirement").
 - If they don't, tell the user what is missing and that the plugin's listing links to frd-score's installation instructions. Then stop: do not compute or estimate FRD another way.
 - Without frd-score you can still help plan the comparison (roles, baselines, masks, image preparation) and interpret results the user already has.
 - Installing is the user's decision. Install only if the user explicitly asks you to.

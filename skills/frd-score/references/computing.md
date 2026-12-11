@@ -1,6 +1,6 @@
 # Computing FRD
 
-This file says how to carry out the procedures named in the skill (`frd_inspect_inputs`, `frd_compute`, `frd_detect_ood`, `frd_nearest_reference`, `frd_compare_pairs`, `frd_save_stats`) with the open-source frd-score Python package. It is written for frd-score 1.0.1. For each procedure, write a short Python script, run it in your shell or code sandbox, and keep the script with the results.
+This file says how to carry out the procedures named in the skill (`frd_inspect_inputs`, `frd_compute`, `frd_detect_ood`, `frd_nearest_reference`, `frd_compare_pairs`, `frd_save_stats`) with the open-source frd-score Python package. It is written for frd-score 1.0.1. For each procedure, write a short Python script, run it with your code-execution tool, and keep the script with the results.
 
 The published FRD value must always come from frd-score's own `compute_frd`. Never reimplement the distance.
 
@@ -8,20 +8,14 @@ The published FRD value must always come from frd-score's own `compute_frd`. Nev
 
 Run frd-score where the images are.
 
-- **On the user's computer** (Claude Code, or Claude with a shell on the user's computer): images never leave it. Prefer this for patient data.
+- **On the user's computer** (for example in Claude Code): images never leave it. Prefer this for patient data.
 - **In a cloud code sandbox:** the user must upload the images to the conversation first. Before asking for an upload, tell the user that this sends the images to the chat, and for identifiable patient data suggest running on their own computer instead.
 
 ## Requirement
 
-frd-score must already be installed. This skill installs nothing.
+The frd-score package (version 1.0.1 tested) and pyradiomics must already be present in the Python you run. The skill's main file says what to do when they are not: tell the user and stop.
 
-- **What is needed:** Python 3.10 or newer with the frd-score package (version 1.0.1 tested) and pyradiomics. matplotlib and scikit-learn are needed only for plots and for dataset-level OOD.
-- **Check first:** the `frd_score` package and the `radiomics` module both import in the Python you will run. Note the versions of frd-score, pyradiomics, scikit-learn and Python for the report.
-- **If frd-score or pyradiomics is missing:**
-  - Tell the user which one is missing.
-  - Tell them that the plugin's listing links to frd-score's installation instructions.
-  - Stop there. Do not compute or estimate FRD any other way.
-  - Installing is the user's decision. Install only if the user explicitly asks you to.
+- **Check first** that the `frd_score` package and the `radiomics` module can both be loaded. Note the versions of frd-score, pyradiomics, scikit-learn and Python for the report.
 - **If only matplotlib or scikit-learn is missing:** run without plots or without nFRD, and say what was left out.
 - **A cloud code sandbox** usually does not have frd-score. Say so before the user uploads images.
 
@@ -37,7 +31,7 @@ The functions below are in the `frd` module of the `frd_score` package.
   - `save_features` (CSV files).
 - **`save_frd_stats`:** saves one folder's statistics. Its first argument is a list: the image folder, then the new statistics file.
 - **Building blocks for per-image work:** `get_feature_extractor`, `process_image_mask_pair`, `calculate_feature_statistics`, `z_score_normalize`, `detect_ood` and `calculate_frechet_distance`.
-- **Avoid its command line for OOD:** in 1.0.1 its OOD CSV can pair file names with the wrong scores (see the issue list at the end). Use the Python functions instead.
+- **For OOD, use these functions, not frd-score's own folder-level OOD routine:** in 1.0.1 that routine's CSV can pair file names with the wrong scores (see the issue list at the end).
 
 How frd-score reads and prepares images:
 
@@ -87,7 +81,7 @@ Report problems as warnings and resolve them before computing. Do this even if t
    - Report the share by filter: original, wavelet or log, taken from the first part before any hyphen.
 5. **Plots (`interpret`):** frd-score writes them into `interpret_dir`; point that at the run folder.
    - With scikit-learn 1.7 or newer, frd-score 1.0.1's t-SNE call fails: it passes `n_iter`, which scikit-learn renamed `max_iter`.
-   - Before calling, replace the module's `TSNE` name with a small wrapper that turns `n_iter` into `max_iter`, or leave the plots out.
+   - Before calling, wrap the t-SNE class that the module uses so that `n_iter` is passed on as `max_iter`, or leave the plots out.
 6. **`save_features`:** avoid it, or redirect it.
    - In 1.0.1 it writes CSV files into the parent folder of each image folder, next to the user's data, and its normalised CSV can list the wrong file names when images were skipped.
    - If CSVs are wanted, wrap the module's `save_features_to_csv` so that it writes into the run folder, and say that names in the normalised CSV may be shifted when images were skipped.
@@ -179,11 +173,10 @@ This follows the FRD paper (Eq. 6).
 
 - **Speed:** feature extraction takes roughly 0.2 to 1 second per 2D image and several seconds per 3D volume, per CPU core. Time eight images first and extrapolate.
 - **If a run will take more than a few minutes:**
-  - run the script in the background, writing progress lines to a log file;
-  - check the log until the result file appears;
+  - have the script save its progress and its result to files in the run folder, so nothing is lost if you stop waiting for it;
   - tell the user what is running and roughly how long it will take.
 - **Cores:** frd-score uses all CPU cores but two by default (`num_workers` to change that). Run one large job at a time.
-- **macOS and Windows:** a script that uses multiprocessing must keep its work under the main-module guard.
+- **Multiprocessing:** keep the script's work under the main-module guard, which some operating systems require.
 
 ## Outputs
 
@@ -204,10 +197,10 @@ This follows the FRD paper (Eq. 6).
 
 - **Plots:** t-SNE plots fail with scikit-learn 1.7 or newer (`n_iter` was renamed).
 - **Statistics files:** comparing two of them can fail or hang on NaN features.
-- **OOD file names:** the command-line OOD CSV shifts file names against scores when images are skipped, dropped or subsampled.
+- **OOD file names:** the CSV from frd-score's own folder-level OOD routine shifts file names against scores when images are skipped, dropped or subsampled.
 - **Random subsampling:** `match_sample_count` uses NumPy's global random state, unseeded.
 - **Feature CSVs:** `save_features` writes them next to the user's data, and its normalised CSV can list shifted names.
 - **Masks:** a mask folder with more files than images only logs a warning, and masks are then paired by position.
 - **2D images:** the Laplacian-of-Gaussian filter in the v1 settings is skipped for 2D images, so 2D FRD uses the original image and its wavelet bands.
 
-Each has a workaround above, except the last, which needs none. If the installed frd-score is newer than 1.0.1, the issues may be fixed. The workarounds are safe to keep; if one fails on a newer version, say so, and always report the version that ran.
+Each has a workaround above, except the last, which needs none. If the frd-score version is newer than 1.0.1, the issues may be fixed. The workarounds are safe to keep; if one fails on a newer version, say so, and always report the version that ran.
