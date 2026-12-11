@@ -17,67 +17,47 @@ Claude knows the evidence and the right settings for each case (`skills/frd-scor
 
 ## How it works
 
-The skill teaches Claude when and how to use FRD. To compute it, Claude installs the open-source [frd-score](https://github.com/RichardObi/frd-score) library (after asking you, on your computer) and runs these tools, which are Python functions, in its shell or code sandbox:
+The skill teaches Claude when and how to use FRD. To compute it, Claude uses the open-source frd-score Python package: it writes short Python scripts and runs them in its shell or code sandbox. It asks you before installing anything on your computer. The skill describes these procedures:
 
-| Tool | What it does |
+| Procedure | What it does |
 |---|---|
 | `frd_inspect_inputs` | Pre-flight check: image counts, 2D/3D, sizes, colour, mask pairing |
 | `frd_compute` | FRD between a reference and a comparison set, with the features that differ most |
 | `frd_detect_ood` | Per-image out-of-domain scores with threshold, p-values and CSV, and dataset-level nFRD |
 | `frd_nearest_reference` | Assign each image to the nearest of several labelled reference sets |
 | `frd_compare_pairs` | Per-image and per-feature changes between paired images |
-| `frd_save_stats` | Save one set's statistics to `.npz` |
-| `frd_check_setup` | Check the FRD environment |
+| `frd_save_stats` | Save one set's statistics to a file |
 
-The functions are in `skills/frd-score/references/python-helpers.md`. They give the published FRD values (computed by frd-score itself) and fix or work around these issues in frd-score 1.0.1: interpretation with scikit-learn 1.7 or newer, comparing two `.npz` files with NaN features, OOD file names that shift when images are skipped, unseeded sample matching, feature CSVs written next to your data, and mask folders whose counts don't match.
+The published FRD value always comes from frd-score itself. The skill also tells Claude how to avoid known issues in frd-score 1.0.1:
+- interpretation plots with scikit-learn 1.7 or newer;
+- comparing two saved statistics files with NaN features;
+- OOD file names that shift when images are skipped;
+- unseeded sample matching;
+- feature CSVs written next to your data;
+- mask folders whose counts don't match.
 
-Works with folders of 2D PNG, JPG, TIFF or BMP images and 3D NIfTI (`.nii.gz`) volumes, optionally with masks.
+Works with folders of 2D PNG, JPG, TIFF or BMP images and 3D NIfTI volumes, optionally with masks.
 
 ## Install
 
 Find **FRD: Fréchet Radiomic Distance** in Claude's plugin directory.
 
-## Setup
+## What FRD needs
 
-FRD needs Python 3.10+ with frd-score and pyradiomics. Claude checks for them and shows the commands before installing anything on your computer. The recommended setup is:
-
-```bash
-python3 -m venv ~/.frd-score/venv
-~/.frd-score/venv/bin/python -m pip install "frd-score==1.0.1" \
-  "pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@8ed5793" \
-  matplotlib scikit-learn
-```
-
-or, without compiling:
-
-```bash
-conda create -y -n frd -c conda-forge python=3.12 frd-score matplotlib scikit-learn
-```
+Python 3.10 or newer with the frd-score package and pyradiomics. Because the released pyradiomics package does not build on recent Python versions, frd-score's own instructions install pyradiomics from its source repository at a fixed commit. Claude checks what is installed and asks you before installing anything on your computer. See the [frd-score repository](https://github.com/RichardObi/frd-score) for installation instructions.
 
 ## Data and privacy
 
 - **The plugin itself sends nothing anywhere.** It contains only instructions for Claude (Markdown) and a manifest (JSON); no server, no scripts, no telemetry.
 - **Where your images are processed** depends on where Claude's shell runs. In Claude Code, or in Claude with a shell on your computer, frd-score reads your folders on your computer and nothing is uploaded. In a cloud code sandbox (for example claude.ai), images must be uploaded to the conversation first; Claude tells you this before asking. For patient data, run it on your own computer.
-- **What it writes:** each run's results, plots and CSVs go to their own new folder under `frd_outputs` in the working folder (or a folder you choose), and `.npz` files go only to paths you give. Nothing is written into your data folders, and nothing is overwritten or deleted.
-- **Installing frd-score** downloads packages from PyPI and GitHub (or conda-forge). This only happens if you, or Claude with your permission, run the install commands.
+- **What it writes:** each run's results, plots and CSVs go to their own new folder under frd_outputs in the working folder (or a folder you choose), and saved statistics go only to file names you give. Nothing is written into your data folders, and nothing is overwritten or deleted.
+- **Installing frd-score** fetches packages from the Python package index and GitHub. This only happens if you install it, or Claude does with your permission.
 
 FRD compares image statistics. A low FRD does not show that synthetic images are anatomically correct, clinically safe, or free of memorised training data; combine it with downstream evaluation, memorisation checks and expert review.
 
 ## Citation
 
-If you use FRD in your research, please cite:
-
-```bibtex
-@article{konz2026frd,
-  title   = {Fr\'{e}chet Radiomic Distance (FRD): A Versatile Metric for Comparing Medical Imaging Datasets},
-  author  = {Konz, Nicholas and Osuala, Richard and Verma, Preeti and Chen, Yuwen and Gu, Hanxue and Dong, Haoyu and Chen, Yaqian and Marshall, Andrew and Garrucho, Lidia and Kushibar, Kaisar and Lang, Daniel M. and Kim, Gene S. and Grimm, Lars J. and Lewin, John M. and Duncan, James S. and Schnabel, Julia A. and Diaz, Oliver and Lekadir, Karim and Mazurowski, Maciej A.},
-  journal = {Medical Image Analysis},
-  volume  = {110},
-  pages   = {103943},
-  year    = {2026},
-  doi     = {10.1016/j.media.2026.103943}
-}
-```
+If you use FRD in your research, please cite: Konz N., Osuala R., Verma P., Chen Y., Gu H., Dong H., Chen Y., Marshall A., Garrucho L., Kushibar K., Lang D. M., Kim G. S., Grimm L. J., Lewin J. M., Duncan J. S., Schnabel J. A., Diaz O., Lekadir K., Mazurowski M. A. *Fréchet Radiomic Distance (FRD): A Versatile Metric for Comparing Medical Imaging Datasets.* Medical Image Analysis 110 (2026) 103943. [doi:10.1016/j.media.2026.103943](https://doi.org/10.1016/j.media.2026.103943)
 
 ## License
 

@@ -28,7 +28,7 @@ Use similar set sizes for everything you compare (or `match_sample_count`). The 
 
 ## Reading the interpretation output
 
-`frd_compute` and `frd_compare_pairs` always return it; `interpret: true` adds frd-score's plots.
+Compute it with every `frd_compute` and `frd_compare_pairs` (`computing.md`); `interpret: true` adds frd-score's plots.
 
 - `top_changed_features`: the features whose distributions differ most, ranked by `effect_size` = (comparison mean − reference mean) ÷ the feature's SD over both sets pooled. Its sign says which set is higher (`comparison_is`); |effect_size| around 0.2 is small, around 1 large, and near 2 means the sets barely overlap on that feature. Where the reference set varies, `shift_in_reference_sd` gives the same shift in reference-set SDs. (The ranking uses pooled SDs because shifts in reference SDs blow up for features that are nearly constant in the reference; frd-score's own `sorted_feature_differences.png` plot uses reference-SD units, so its order can differ.)
 - `features_for_half_of_total_change`: how many features account for half of the summed |effect_size|. Few means a specific difference; many means a broad one. (The FRD paper reports 37 of about 500 for one MRI→CT translation model, measured on its own scale.)
@@ -58,4 +58,4 @@ Each test image is assigned to the reference set whose mean feature vector is ne
 
 > FRD (v1, log(d_F²), frd-score <version>) between <reference> (n = <used>) and <comparison> (n = <used>): <value>. Real-vs-real baseline: <value>. <Masks / non-default settings>. Largest differences: <features in plain language>.
 
-Cite: Konz N., Osuala R., et al. *Fréchet Radiomic Distance (FRD): A Versatile Metric for Comparing Medical Imaging Datasets.* Medical Image Analysis 110 (2026) 103943. doi:10.1016/j.media.2026.103943
+Cite: Konz N., Osuala R., et al. *Fréchet Radiomic Distance (FRD): A Versatile Metric for Comparing Medical Imaging Datasets.* Medical Image Analysis 110 (2026) 103943.
