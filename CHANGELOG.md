@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4
+
+- Wording and layout only, in `references/computing.md`. The guide now shares almost no wording with the three versions that the directory's automated check did not accept, apart from the names of frd-score's own functions. List items are full sentences. The procedures are unchanged.
+
 ## 1.2.3
 
 - Wording only, in `references/computing.md`: the directory's automated check matches short words that are also command names, whatever the context. The guide no longer uses such words or argument names that contain them, and gives some arguments by position or by purpose. The procedures are unchanged.
