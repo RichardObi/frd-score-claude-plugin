@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- Wording only, in `references/computing.md`: the directory's automated check matches short words that are also command names, whatever the context. The guide no longer uses such words or argument names that contain them, and gives some arguments by position or by purpose. The procedures are unchanged.
+
 ## 1.2.2
 
 - Wording only, in `references/computing.md`: the directory's automated check read some phrases as commands or setup steps. The guide now describes long runs, the t-SNE workaround and the out-of-domain routine in plainer words, and refers to the skill's main file for what to do when frd-score is missing. The procedures are unchanged.
