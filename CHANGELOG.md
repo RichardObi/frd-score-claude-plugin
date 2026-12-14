@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5
+
+- The computing guide is now five smaller files, one for each group of procedures: `computing.md` (start here), `computing-frd-value.md`, `computing-statistics-files.md`, `computing-per-image.md` and `computing-ood-and-pairs.md`. Claude reads only the ones a task needs. The text of the procedures is unchanged.
+
 ## 1.2.4
 
 - Wording and layout only, in `references/computing.md`. The guide now shares almost no wording with the three versions that the directory's automated check did not accept, apart from the names of frd-score's own functions. List items are full sentences. The procedures are unchanged.
