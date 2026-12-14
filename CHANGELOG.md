@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.7
+
+Changes from tests in which fresh Claude sessions used the skill on test images (64 px patches, and 256 to 512 px brain MRI, chest X-ray, CT and ultrasound images). The FRD values were right in every test; these changes make the interpretation and the reporting match between sessions.
+
+- **Effect sizes.** The guide now says that the SD is taken over all images of both sets together, and that it is not the within-set pooled SD. Two of three sessions had read the old wording the other way and reported effect sizes of 17 to 25 where the intended value is about 2.
+- **Baselines of the same size.** New section. FRD rises as sets get smaller (real vs real on brain MRI: about 4.5 with 70 images per set, 5.8 with 17), so a baseline from two halves is not on the same footing as a full-set value. The guide gives a recipe with repeated random halves.
+- **Exploded features.** New known issue, check and workaround. In v1 a feature that is nearly constant in the reference set can make the FRD value far too high (near 59 or 63 in tests, where valid values were near 6). It was seen with ten brain MRI images per set and with 70 chest X-rays per set. The guide says how to detect it in every run, and how to recompute the value without those features with frd-score's own distance routine. The recomputation with all features gave frd-score's value to nine digits.
+- **Plots.** The guide now says how to replace the t-SNE class (a plain routine, set by name in the package, original set back afterwards), after one session's first attempt had failed.
+- **Out-of-domain scores.** The default threshold rule is the main result; a second rule is given next to it.
+- **Nearest reference.** Euclidean distance is named, and a hold-one-out check on the reference images is added.
+- **Paired changes.** Raw features and the population SD are named, the median is reported, and the change gets a scale (the same measure between different source images).
+- **Inspection.** Empty masks are checked and named before computing.
+- **Intensity.** When the image diagnostics carry more than about a tenth of the change, the interpretation is also given without them.
+- **Smaller points.** Diagnostics names are sorted into their class first; the third and fourth items of the statistics routine are described; `exclude_features` values are listed; the package versions to save are listed; expected log lines are described; what to do when nobody can answer about masks, and when neither set is the natural reference.
+
 ## 1.2.6
 
 - In `references/computing-frd-value.md`, the functions and arguments of frd-score are now given by what they do, and Claude takes their exact names from the installed package before the first run. The directory's automated check accepted the four other computing files of 1.2.5 and did not accept this one. The procedures are unchanged. Scripts written from the new text gave the same FRD values on the test data as before, with and without masks.

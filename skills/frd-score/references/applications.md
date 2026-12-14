@@ -29,7 +29,7 @@ Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 10394
 
 **How to run it**
 - `frd_compute(reference = real target-domain images, comparison = generated or translated images)`, one call per model or checkpoint, same reference, same settings, same number of images (or `match_sample_count`).
-- Always add a real-vs-real baseline (two disjoint halves of the real set, or a held-out real set): it shows how low FRD can get for this data.
+- Always add a real-vs-real baseline (two disjoint halves of the real set, or a held-out real set): it shows how low FRD can get for this data. Give it the same set sizes as the comparison (`computing-frd-value.md`, "Baselines of the same size").
 - For the region that matters clinically (a tumour, an organ), add a masked run, with a mask folder for each image folder. Region-restricted FRD is used in practice (for example the MAMA-SYNTH challenge, below) but the FRD paper's validation is whole-image, so report both.
 - Read the per-feature effect sizes to see which features drive the gap (texture? intensity? fine scale?); turn on `interpret` for plots.
 - 3D models: pass folders of `.nii.gz` volumes; FRD runs in 3D.
@@ -43,8 +43,8 @@ Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 10394
 **Monitoring over time (suggested).** The authors propose using FRD to detect gradual drift of newly acquired data from a model's training set, signalling when fine-tuning may be needed (Sec. 7).
 
 **How to run it**
-- One image at a time: `frd_detect_ood(reference = training or in-domain data, test = new data)`. The "counting" threshold rule is the paper's empirical 95th-percentile rule; with 50+ reference images also hold out reference images for the threshold (`use_val_set`). Expect about 5% of genuinely in-domain images to be flagged by chance; report the fraction flagged against that.
-- Whole dataset: the nFRD that `frd_detect_ood` reports, and `frd_compute` against the same reference for a distance you can track.
+- One image at a time: `frd_detect_ood(reference = training or in-domain data, test = new data)`. Lead with frd-score's default threshold rule; the "counting" rule is the paper's empirical 95th-percentile rule, which you can give next to it. With 50+ reference images also hold out reference images for the threshold (`use_val_set`). Expect about 5% of genuinely in-domain images to be flagged by chance; report the fraction flagged against that.
+- Whole dataset: the nFRD that `frd_detect_ood` reports, and `frd_compute` against the same reference for a distance you can track. For two sites or scanners, add each site's own baseline of halves, and say which site you used as the reference.
 - Drift: compute both for each new batch (week, month, scanner update) against a fixed reference, and plot them over time.
 
 ## 3. Robustness: corruptions and adversarial attacks
