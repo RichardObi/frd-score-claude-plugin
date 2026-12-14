@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6
+
+- In `references/computing-frd-value.md`, the functions and arguments of frd-score are now given by what they do, and Claude takes their exact names from the installed package before the first run. The directory's automated check accepted the four other computing files of 1.2.5 and did not accept this one. The procedures are unchanged. Scripts written from the new text gave the same FRD values on the test data as before, with and without masks.
+
 ## 1.2.5
 
 - The computing guide is now five smaller files, one for each group of procedures: `computing.md` (start here), `computing-frd-value.md`, `computing-statistics-files.md`, `computing-per-image.md` and `computing-ood-and-pairs.md`. Claude reads only the ones a task needs. The text of the procedures is unchanged.

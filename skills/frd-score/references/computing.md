@@ -24,7 +24,7 @@ Run frd-score where the images are.
 
 The frd-score package (version 1.0.1 tested) and pyradiomics must already be present in the Python you run. A plotting library and scikit-learn are needed only for plots and for dataset-level OOD. The skill's main file says what to do when they are not: tell the user and stop.
 
-- **Check first** that frd-score and pyradiomics can both be used from Python. `computing-frd-value.md` gives the names they have in code. Note the versions of frd-score, pyradiomics, scikit-learn and Python for the report.
+- **Check first** that frd-score and pyradiomics can both be used from Python. `computing-frd-value.md` says how to find the names of the functions. Note the versions of frd-score, pyradiomics, scikit-learn and Python for the report.
 - **If only the plotting library or scikit-learn is missing:** run without plots or without nFRD, and say what is missing.
 - **A cloud code sandbox** usually does not have frd-score. Say so before any images are uploaded.
 
