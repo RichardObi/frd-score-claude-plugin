@@ -9,5 +9,5 @@ The procedures in `computing-ood-and-pairs.md` need the features of every single
    - Its first argument is one pair: the image file and the mask file, or None when there is no mask.
    - Give it the result of step 1, and the same `resize_size` and version for every image.
    - It gives back None for an image it skips. For any other image it gives back three items: the list of feature values, the feature values by name, and the number of features.
-3. **Keep names and features together.** Keep the files that gave features, in order, next to their features. Then remove the images with any NaN feature, and remove their names with them.
+3. **Keep names and features together.** Keep the files that gave features, in order, next to their features. Then remove the images with any NaN feature, and remove their names with them. These are the raw features, before any normalisation.
 4. **Check** that there are as many names as lines of features, and that every image has the same number of features.
