@@ -11,7 +11,9 @@ Read this file first. Then read the file for the procedure you need:
 | Per-image features, which the next three procedures need | `computing-per-image.md` |
 | `frd_detect_ood`, `frd_nearest_reference`, `frd_compare_pairs` | `computing-ood-and-pairs.md` |
 
-The published FRD value must always come from frd-score itself (`computing-frd-value.md`). Never compute the distance with code of your own. The one exception uses frd-score's own distance routine, when a feature has exploded (`computing-frd-value.md`).
+The published FRD value must always come from frd-score itself (`computing-frd-value.md`). Never compute the distance with code of your own.
+
+The one exception uses frd-score's own distance routine, when a feature has exploded. The guide for the FRD value describes it.
 
 ## Where to run
 
@@ -24,7 +26,8 @@ Run frd-score where the images are.
 
 The frd-score package (version 1.0.1 tested) and pyradiomics must already be present in the Python you run. A plotting library and scikit-learn are needed only for plots and for dataset-level OOD. The skill's main file says what to do when they are not: tell the user and stop.
 
-- **Check first** that frd-score and pyradiomics can both be loaded in the Python that will run the job, and note their versions. `computing-frd-value.md` says how to find the names of the functions. Note the versions of frd-score, pyradiomics, scikit-learn, the array library and Python for the report.
+- **Check first** that frd-score and pyradiomics can both be used from Python. `computing-frd-value.md` says how to find the names of the functions. Note the versions of frd-score, pyradiomics, scikit-learn and Python for the report.
+- To check, load both packages in the Python that will run the job. Note the version of the array library too.
 - **If only the plotting library or scikit-learn is missing:** run without plots or without nFRD, and say what is missing.
 - **A cloud code sandbox** usually does not have frd-score. Say so before any images are uploaded.
 
@@ -64,7 +67,8 @@ Report what you find as warnings, and fix each one before computing. Do this eve
 
 ## Long runs
 
-- **How long it takes.** Computing features takes roughly 0.2 to 1 second per 2D image and several seconds per 3D volume. Larger images take longer. frd-score works on several images at the same time, so a whole folder goes faster than that. Time eight images first and estimate the whole run from that.
+- **How long it takes.** Computing features takes roughly 0.2 to 1 second per 2D image and several seconds per 3D volume. frd-score works on several images at the same time, so a whole folder goes faster than that. Time eight images first and estimate the whole run from that.
+- Larger images take longer.
 - **If a run will take more than a few minutes:**
   - Have the script write what it has finished so far, and its result, to files in the run folder, so that nothing is lost if you stop waiting for it.
   - Tell the user what is running and roughly how long it will take.
@@ -83,8 +87,8 @@ Report what you find as warnings, and fix each one before computing. Do this eve
 
 - **Same settings everywhere.** Every value you compare was computed with the same version, masks, `resize_size` and seed.
 - **The numbers add up.** Images found, skipped and used, for each set.
-- **The baseline is lower.** The real-vs-real or other baseline value is clearly lower than the values you describe as different, and it comes from sets of the same size (`computing-frd-value.md`, "Baselines of the same size"). A folder compared with an exact copy of itself gives no valid number in v1 (the distance is zero, and zero has no log), which is correct.
-- **No feature has exploded.** In the normalised tables (`computing-frd-value.md`, step 3), look at the largest absolute value. Normal values are below about 100. A value in the millions means that the feature is nearly constant in the reference set, and the FRD value is then far too high. `computing-frd-value.md` says what to do ("When a feature has exploded").
+- **The baseline is lower.** The real-vs-real or other baseline value is clearly lower than the values you describe as different, and it comes from sets of the same size (see "Baselines of the same size" in the guide for the FRD value). A folder compared with an exact copy of itself gives no valid number in v1 (the distance is zero, and zero has no log), which is correct.
+- **No feature has exploded.** In the normalised tables of the FRD value procedure (its step 3), look at the largest absolute value. Normal values are below about 100. A value in the millions means that the feature is nearly constant in the reference set, and the FRD value is then far too high. The guide for the FRD value says what to do ("When a feature has exploded").
 - **A second run gives the same value.** With the same seed, the value is exactly the same.
 
 ## Known frd-score 1.0.1 issues, in short
@@ -97,6 +101,6 @@ Report what you find as warnings, and fix each one before computing. Do this eve
 - **Masks.** A mask folder with more files than images gives only a warning, and masks are then paired by position.
 - **2D images.** The Laplacian-of-Gaussian filter in the v1 settings is skipped for 2D images, so 2D FRD uses the original image and its wavelet bands.
 - **Nearly constant features.** In v1 a feature that is nearly constant in the reference set gets values in the millions in the other set, and the FRD value becomes far too high (near 59 or 63 in the tests, where valid values were near 6). Do not report such a value as the result.
-- **Documentation text.** The documentation of the main routine names another default for the normalisation reference than the code uses. In v1 the code uses the first set.
+- **Documentation text.** The documentation of the main routine names another default for the normalisation reference than the code uses. In v1 the code uses the first set. This needs no workaround.
 
-Each has a workaround in these files, except the 2D one and the documentation one, which need none. If the frd-score version is newer than 1.0.1, the issues may be fixed. Each workaround is safe to keep. If one does not work on a newer version, say so, and always report the version that ran.
+Each has a workaround in these files, except the 2D one, which needs none. If the frd-score version is newer than 1.0.1, the issues may be fixed. Each workaround is safe to keep. If one does not work on a newer version, say so, and always report the version that ran.

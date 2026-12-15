@@ -1,19 +1,19 @@
 # Changelog
 
-## 1.2.7
+## Update of 15 December 2026
 
-Changes from tests in which fresh Claude sessions used the skill on test images (64 px patches, and 256 to 512 px brain MRI, chest X-ray, CT and ultrasound images). The FRD values were right in every test; these changes make the interpretation and the reporting match between sessions.
+Changes from tests in which fresh Claude sessions used the skill on test images: small synthetic patches, and larger brain MRI, chest X-ray, CT and ultrasound images. The FRD values were correct in every test. With these changes, the interpretation and the reporting agree between sessions.
 
 - **Effect sizes.** The guide now says that the SD is taken over all images of both sets together, and that it is not the within-set pooled SD. Two of three sessions had read the old wording the other way and reported effect sizes of 17 to 25 where the intended value is about 2.
-- **Baselines of the same size.** New section. FRD rises as sets get smaller (real vs real on brain MRI: about 4.5 with 70 images per set, 5.8 with 17), so a baseline from two halves is not on the same footing as a full-set value. The guide gives a recipe with repeated random halves.
-- **Exploded features.** New known issue, check and workaround. In v1 a feature that is nearly constant in the reference set can make the FRD value far too high (near 59 or 63 in tests, where valid values were near 6). It was seen with ten brain MRI images per set and with 70 chest X-rays per set. The guide says how to detect it in every run, and how to recompute the value without those features with frd-score's own distance routine. The recomputation with all features gave frd-score's value to nine digits.
-- **Plots.** The guide now says how to replace the t-SNE class (a plain routine, set by name in the package, original set back afterwards), after one session's first attempt had failed.
-- **Out-of-domain scores.** The default threshold rule is the main result; a second rule is given next to it.
+- **Baselines of the same size.** New section. FRD rises as sets get smaller, so a baseline from two halves is not on the same footing as a full-set value. The guide gives a recipe with repeated random halves.
+- **Exploded features.** New known issue, check and workaround. In v1 a feature that is nearly constant in the reference set can push the FRD value far too high: near 59 or 63 in tests, where valid values were near 6. It was seen with ten brain MRI images per set and with 70 chest X-rays per set. The guide says how to detect it in every run, and how to recompute the value without those features with the distance routine of frd-score. The recomputation with all features gave the same value as frd-score to nine digits.
+- **Plots.** The guide now says how to replace the t-SNE class, after the first attempt of one session had failed.
+- **Out-of-domain scores.** The default threshold rule is the main result. A second rule is given next to it.
 - **Nearest reference.** Euclidean distance is named, and a hold-one-out check on the reference images is added.
-- **Paired changes.** Raw features and the population SD are named, the median is reported, and the change gets a scale (the same measure between different source images).
-- **Inspection.** Empty masks are checked and named before computing.
+- **Paired changes.** Raw features and the population SD are named, the median is reported, and the change gets a scale: the same measure between different source images.
+- **Inspection.** Empty masks are checked and named before computing. A different file format or colour mode between the folders is reported.
 - **Intensity.** When the image diagnostics carry more than about a tenth of the change, the interpretation is also given without them.
-- **Smaller points.** Diagnostics names are sorted into their class first; the third and fourth items of the statistics routine are described; `exclude_features` values are listed; the package versions to save are listed; expected log lines are described; what to do when nobody can answer about masks, and when neither set is the natural reference.
+- **Smaller points.** Diagnostics names are sorted into their class first. The values that the argument for excluded features accepts are listed. The package versions to save are listed. Expected log lines are described. The guide says what to do when nobody can answer about masks, when neither set is the natural reference, and when the user wants no baseline.
 
 ## 1.2.6
 
