@@ -18,7 +18,7 @@ Two FRD values can be compared only if all of these match:
 5. Image preparation: bit depth, intensity windowing or normalisation, voxel spacing, and file format (see "Intensity scale" below)
 6. Folders vs saved statistics files. With saved statistics each set is normalised with its own statistics, so the value mainly reflects covariance differences and largely misses shifts in feature means (such as overall brightness). It is less sensitive and not comparable with values computed from folders.
 
-Use the same set sizes for everything you compare (or `match_sample_count`). FRD rises as sets get smaller, so a baseline from two halves is higher than one from two full-size sets; `computing-frd-value.md` has a recipe for baselines of the same size. The FRD paper found FRD stable down to about 10 images per set, where FID-type metrics were not; still, more images give tighter estimates.
+Use the same set sizes for everything you compare (or `match_sample_count`). FRD rises as sets get smaller, so a baseline from two halves is higher than one from two full-size sets; the computing guide for the FRD value has a recipe for baselines of the same size. The FRD paper found FRD stable down to about 10 images per set, where FID-type metrics were not; still, more images give tighter estimates.
 
 ## Intensity scale
 
@@ -63,7 +63,8 @@ Translate into plain language, for example "the synthetic images have about 2 SD
 
 ## Out-of-domain results (`frd_detect_ood`)
 
-- **Image mode:** the score is each test image's L2 distance to the reference mean in normalised radiomic space. The threshold is the reference scores' 95th percentile: mean + 1.645 SD (`gaussian`, the default), the empirical 95th percentile (`counting`, the paper's Eq. 5), or a t-based variant. Lead with the default rule, and if a second rule flags another number, give both. About 5% of genuinely in-domain images exceed it by chance, so compare the fraction flagged with 0.05, look at the most out-of-domain images, and open the CSV for every score. With small reference sets (under about 50 images) the threshold is slightly strict; with 50+ prefer `use_val_set`.
+- **Image mode:** the score is each test image's L2 distance to the reference mean in normalised radiomic space. The threshold is the reference scores' 95th percentile: mean + 1.645 SD (`gaussian`, the default), the empirical 95th percentile (`counting`, the paper's Eq. 5), or a t-based variant. About 5% of genuinely in-domain images exceed it by chance, so compare the fraction flagged with 0.05, look at the most out-of-domain images, and open the CSV for every score. With small reference sets (under about 50 images) the threshold is slightly strict; with 50+ prefer `use_val_set`.
+- Lead with the default rule. If a second rule flags another number, give both.
 - **Dataset mode:** nFRD = 2·|AUC − 0.5| for separating reference from test images by their scores. 0 = indistinguishable, 1 = fully separable.
 
 ## Nearest-reference results (`frd_nearest_reference`)

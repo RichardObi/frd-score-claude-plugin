@@ -53,9 +53,9 @@ This is the nearest-reference rule of the FRD paper (Eq. 6).
 
 1. Pair files that have the same name apart from the file type. Treat `.nii.gz` as one file type.
 2. Compute per-image features for both folders, and keep the pairs where both images gave features. The analysis covers matched pairs only: name the files that have no match first in your answer.
-3. Use the raw features. Divide every feature by its SD (the population SD) over the images of both folders taken together (one joined table, as for the effect sizes in `computing-frd-value.md`). For each pair, compute the root-mean-square change across features.
+3. Use the raw features. Divide every feature by its SD (the population SD) over the images of both folders taken together (one joined table, as for the effect sizes of the FRD value). For each pair, compute the root-mean-square change across features.
 4. Write a CSV sorted by change.
-5. **Give the change a scale.** Compute the same measure between each source image and a different source image. If the matched pairs change about as much as that, the processing changed the features as much as two different images differ. In one test with a smoothing filter on lung ultrasound, both medians were about 1.15.
+5. **Give the change a scale.** Compute the same measure between each source image and a different source image. If the matched pairs change about as much as that, the processing changed the features as much as two different images differ. In one test with a smoothing filter on lung ultrasound, both medians were a little above 1.
 6. Report:
    - The median change, next to the median between different source images.
    - The most and the least changed pairs. Write one image into the run folder that shows them with source and output side by side, and look at it before you describe what changed.

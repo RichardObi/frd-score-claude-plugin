@@ -29,7 +29,7 @@ Main sources: the FRD paper, Konz et al. 2026 (Medical Image Analysis 110, 10394
 
 **How to run it**
 - `frd_compute(reference = real target-domain images, comparison = generated or translated images)`, one call per model or checkpoint, same reference, same settings, same number of images (or `match_sample_count`).
-- Always add a real-vs-real baseline (two disjoint halves of the real set, or a held-out real set): it shows how low FRD can get for this data. Give it the same set sizes as the comparison (`computing-frd-value.md`, "Baselines of the same size").
+- Always add a real-vs-real baseline (two disjoint halves of the real set, or a held-out real set): it shows how low FRD can get for this data. Give it the same set sizes as the comparison (see "Baselines of the same size" in the computing guide for the FRD value).
 - For the region that matters clinically (a tumour, an organ), add a masked run, with a mask folder for each image folder. Region-restricted FRD is used in practice (for example the MAMA-SYNTH challenge, below) but the FRD paper's validation is whole-image, so report both.
 - Read the per-feature effect sizes to see which features drive the gap (texture? intensity? fine scale?); turn on `interpret` for plots.
 - 3D models: pass folders of `.nii.gz` volumes; FRD runs in 3D.

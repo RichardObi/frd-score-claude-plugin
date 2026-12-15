@@ -20,7 +20,7 @@ Arguments of the main routine that this skill uses:
 - The argument that saves the features as CSV files.
 
 Two facts that the signature does not show:
-- The main routine has no seed argument in 1.0.1.
+- The main routine has no seed argument in this version of frd-score.
 - In v1 both sets are normalised with the statistics of the first set. The documentation text of the main routine names another default; the code uses the first set.
 
 ## Using your own version of a routine
@@ -46,7 +46,7 @@ Write your version as a plain routine that takes any arguments and passes them o
    - Check the tables for an exploded feature before you use the value ("When a feature has exploded", below).
 4. **Compute the interpretation every time, from those tables.**
    - Put the two tables one above the other into one joined table. For each feature: effect size = (mean in the comparison set minus mean in the reference set) ÷ the SD of that feature over all lines of the joined table (the population SD).
-   - This is the SD of both sets taken together. It is not the usual within-set pooled SD. With sets of similar size the absolute effect size stays near or below 2, which is what the scale in `interpreting-frd.md` assumes. If you get values of 5 or more, you used the within-set SD.
+   - This is the SD of both sets taken together. It is not the usual within-set pooled SD. With sets of similar size the absolute effect size stays near or below 2, which is what the scale in the interpretation guide assumes. If you get values of 5 or more, you used the within-set SD.
    - Skip features whose SD is zero or not a valid number.
    - Report the twenty with the largest absolute effect size, and say for each whether the comparison set is higher or lower.
    - frd-score also prints its own list of top changed features. That list is in SDs of the reference set, and its numbers can be in the hundreds. They are not the effect sizes of this guide, and they are not a sign of the nearly constant feature issue.
@@ -57,8 +57,8 @@ Write your version as a plain routine that takes any arguments and passes them o
      - A name with two parts, such as firstorder_Mean: the filter is original, and the first part is the class.
    - **When the diagnostics carry more than about a tenth of the total,** or the diagnostics for the mean, minimum and maximum of the image lead the list, the sets differ in raw intensity or in image size. Say so and give the raw intensity ranges from the inspection. Then give the shares and the top features a second time with the diagnostics columns left out, so the user sees what else differs. The FRD value itself stays as frd-score computed it.
 5. **Plots (`interpret`).** frd-score writes them into its plots folder. Set that argument to the run folder.
-   - With scikit-learn 1.7 or newer, the t-SNE step of frd-score 1.0.1 ends with an exception. It gives the t-SNE class its number of rounds under an old argument name, which scikit-learn has since changed. The signature of the real class shows the new name.
-   - Before you run the main routine, use your own version of the t-SNE class (see "Using your own version of a routine"). Your version takes the value given under the old name, gives it to the real class under the new name, and passes every other argument on unchanged. Or run without plots, and say so.
+   - With scikit-learn 1.7 or newer, the t-SNE step of frd-score 1.0.1 ends with an exception. It gives the t-SNE class its number of rounds under an old argument name, which scikit-learn has since changed.
+   - The signature of the real class shows the new name. Before you run the main routine, use your own version of the t-SNE class (see "Using your own version of a routine"). Your version takes the value given under the old name, gives it to the real class under the new name, and passes every other argument on unchanged. Or run without plots, and say so.
    - Afterwards, check that the plot files exist and are not empty, and look at them before you describe them. In the t-SNE plot, D1 is the first set (the reference) and D2 is the second.
 6. **CSV files of the features.** Do not use the argument that saves them, or have its files written to the run folder.
    - In 1.0.1 it writes CSV files into the folder above each image folder, next to the user's data, and its normalised CSV can list file names of other images when images were skipped.
@@ -83,7 +83,7 @@ In v1 every feature is divided by its SD in the reference set. A feature that is
 
 ## Baselines of the same size
 
-FRD rises as the sets get smaller, because several hundred features are estimated from few images. In one test on brain MRI, real vs real gave about 4.5 with 70 images per set, 4.8 with 35 and 5.8 with 17. So a baseline from two halves of the real set is higher than a baseline from two full-size sets would be, and it is not on the same footing as a value computed from the full sets. Compare only values that come from sets of the same size.
+FRD rises as the sets get smaller, because several hundred features are estimated from few images. In one test on brain MRI, real vs real gave between 4 and 5 with 70 images per set, nearly 5 with 35 and nearly 6 with 17. So a baseline from two halves of the real set is higher than a baseline from two full-size sets would be, and it is not on the same footing as a value computed from the full sets. Compare only values that come from sets of the same size.
 
 - **If a second real set of the same size exists** (held out, or another draw): real vs real with the full sets.
 - **Otherwise use repeated random halves.** Do ten rounds, with seeds 0 to 9. In each round:
